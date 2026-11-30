@@ -234,7 +234,7 @@ export default function ContactPage() {
 
       setStatus("success");
       setRefId(typeof data?.id === "string" && data.id.length ? data.id : null);
-      setStatusMsg("Your enquiry was accepted for email processing. This is not a delivery receipt.");
+      setStatusMsg("Thank you. Your enquiry has been submitted. We will review your brief and suggest the next step.");
 
       // clear form, keep their email so it feels “recognized”
       setForm((p) => ({
@@ -445,9 +445,9 @@ export default function ContactPage() {
                           </div>
 
                           <div className="min-w-0">
-                            <p className="text-sm font-medium text-gray-900">Enquiry accepted</p>
+                            <p className="text-sm font-medium text-gray-900">Thank you for your enquiry</p>
                             <p className="mt-1 text-sm text-gray-600 leading-relaxed">
-                              Our email provider accepted your enquiry for processing. This confirms submission, not inbox delivery.
+                              Your brief has been submitted. We will review the details and reply with the next step.
                             </p>
 
                             {refId ? (
