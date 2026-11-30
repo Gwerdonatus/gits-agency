@@ -23,11 +23,11 @@ export default function ContactCustomerEmail({
   return (
     <EmailLayout preview="Your GITS project enquiry was submitted.">
       <EmailLabel>Message received</EmailLabel>
-      <EmailHeading>Your enquiry was submitted, {name.split(" ")[0]}.</EmailHeading>
+      <EmailHeading>Thank you, {name.split(" ")[0]}.</EmailHeading>
       <EmailBadge>Project enquiry submitted</EmailBadge>
 
       <EmailBody>
-        Thanks for reaching out to Gits Technology. Your enquiry was accepted for processing. This confirmation is not proof of delivery to the team inbox.
+        Thank you for contacting GITS. We have received your project enquiry and will review the details you shared.
       </EmailBody>
       <EmailBody muted>
         We will review your brief and suggest the next step. If your request is time-sensitive, you can also reach us on WhatsApp.
@@ -37,13 +37,13 @@ export default function ContactCustomerEmail({
       <EmailDataCard>
         <EmailDataRow label="Name"         value={name} />
         <EmailDataRow label="Project type" value={projectType} />
-        <EmailDataRow label="Status"       value="Received — under review" />
+        <EmailDataRow label="Status"       value="Received — awaiting review" />
       </EmailDataCard>
 
       <EmailRefPill refId={refId} />
 
       <Section style={{ margin: "24px 0 8px" }}>
-        <EmailBody muted>Keep this reference ID handy — it helps us find your submission instantly if you need to follow up.</EmailBody>
+        <EmailBody muted>Keep this reference ID handy — it helps us locate your enquiry if you need to follow up.</EmailBody>
       </Section>
 
       <EmailDivider />

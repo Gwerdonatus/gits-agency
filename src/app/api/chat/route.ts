@@ -206,7 +206,7 @@ export async function POST(req: NextRequest) {
       }),
     });
 
-    let reply = "I'm having trouble reaching my brain for a second. Rather than keep you waiting: [message the team on WhatsApp](https://wa.me/2348116276212) or [book a quick call](https://calendly.com/donatusgwer) — someone will pick it up straight away.";
+    let reply = "I'm having trouble reaching my brain for a second. Rather than keep you waiting: [message the team on WhatsApp](https://wa.me/2349034360747) or [book a quick call](https://calendly.com/donatusgwer) — the team can review your enquiry.";
     let ok    = false;
 
     if (groqRes.ok) {

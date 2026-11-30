@@ -6,7 +6,7 @@ import { useEffect, useState, useRef } from "react";
 
 const spring = [0.22, 0.61, 0.36, 1] as const;
 
-const LAST_UPDATED = "4 June 2025";
+const LAST_UPDATED = "30 November 2026";
 const COMPANY = "Gwer Intelligent Tech Solutions (GITS)";
 const EMAIL = "hello@gits.technology";
 const WEBSITE = "https://gits.technology";
@@ -18,7 +18,7 @@ const sections = [
   { id: "legal-basis",  number: "04", title: "Legal Basis for Processing" },
   { id: "retention",    number: "05", title: "How Long We Keep Your Data" },
   { id: "sharing",      number: "06", title: "Who We Share Data With"     },
-  { id: "your-rights",  number: "07", title: "Your Rights Under GDPR"     },
+  { id: "your-rights",  number: "07", title: "Your Data Rights"     },
   { id: "security",     number: "08", title: "Security"                   },
   { id: "children",     number: "09", title: "Children's Privacy"         },
   { id: "changes",      number: "10", title: "Changes to This Policy"     },
@@ -115,15 +115,6 @@ function Highlight({ children }: { children: React.ReactNode }) {
         {children}
       </p>
     </div>
-  );
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="inline-block text-[10.5px] font-medium tracking-[0.08em] px-2 py-[3px] rounded-md mr-1"
-      style={{ background: "rgba(99,102,241,0.08)", color: "#6366f1", fontFamily: "DM Sans, sans-serif" }}>
-      {children}
-    </span>
   );
 }
 
@@ -278,7 +269,7 @@ export default function PrivacyPage() {
               <p className="text-[14px] font-light leading-[1.8] max-w-[520px]"
                 style={{ fontFamily: "DM Sans, sans-serif", color: "#888" }}>
                 How {COMPANY} collects, uses, and protects your personal data —
-                written in plain English, compliant with GDPR and NDPR.
+                including enquiries, audit requests, newsletter subscriptions and the AI advisor.
               </p>
               <div className="mt-7 h-px" style={{ background: "rgba(0,0,0,0.07)" }} />
             </motion.div>
@@ -294,11 +285,7 @@ export default function PrivacyPage() {
                 </a>{" "}
                 or interact with our services.
               </P>
-              <P>
-                This policy complies with the EU General Data Protection Regulation{" "}
-                <Tag>GDPR</Tag>, the Nigeria Data Protection Regulation{" "}
-                <Tag>NDPR</Tag>, and applicable international data protection law.
-              </P>
+              <P>Your data rights depend on the laws applicable to your location and our processing, including the Nigeria Data Protection Act 2023 and, where applicable, the GDPR.</P>
             </motion.div>
 
             <Section id="who-we-are" number="01" title="Who We Are" delay={0.12}>
@@ -316,36 +303,24 @@ export default function PrivacyPage() {
             </Section>
 
             <Section id="data-collect" number="02" title="Data We Collect" delay={0.14}>
-              <P>
-                We only collect data you provide directly through our{" "}
-                <strong className="font-semibold" style={{ color: "#222" }}>contact form</strong>:
-              </P>
               <UL items={[
-                "Full name",
-                "Email address",
-                "Company or organisation name (optional)",
-                "Your message or enquiry content",
-                "Any attachments or additional details you choose to include",
+                "Enquiries and audit requests — name, email, company or website, project details, contact preferences and any information you choose to share.",
+                "Newsletter subscriptions — email address and subscription or unsubscribe status.",
+                "AI advisor — messages, details you choose to provide, session identifiers and conversation summaries used to continue the discussion and support follow-up.",
+                "Browser storage — advisor conversation state can expire after seven days. Visitor preferences and identifiers can remain until cleared. Browser settings can remove stored site data.",
+                "Technical operation — hosting and service providers process request information such as IP addresses and technical logs to serve, secure and maintain the website.",
               ]} />
-              <P>
-                We do <strong className="font-semibold" style={{ color: "#222" }}>not</strong> use
-                analytics, advertising trackers, or cookies of any kind. We do not collect IP
-                addresses, device fingerprints, or behavioural data.
-              </P>
+              <P>Please share redacted examples when discussing a project. Agree secure access and data-handling arrangements with GITS before sharing live customer records, trade documents or other confidential material.</P>
             </Section>
 
             <Section id="why-collect" number="03" title="Why We Collect It" delay={0.16}>
-              <P>Contact form submissions are used solely to:</P>
               <UL items={[
-                "Respond to your enquiry, quote request, or project brief",
-                "Follow up on discussions about working together",
-                "Maintain a record of our pre-contractual communications",
+                "Respond to enquiries, provide requested website audits and scope potential projects.",
+                "Answer advisor questions, maintain conversation context and support relevant follow-up.",
+                "Deliver newsletters requested through the subscription form and process unsubscribe requests.",
+                "Operate, secure and troubleshoot the website and maintain relevant business records.",
               ]} />
-              <P>
-                We do not use your data for marketing without explicit consent, and we{" "}
-                <strong className="font-semibold" style={{ color: "#222" }}>never</strong> sell,
-                rent, or trade your personal data to any third party.
-              </P>
+              <P>Newsletter subscribers can use the unsubscribe link in an email or contact us to change their subscription.</P>
             </Section>
 
             <Section id="legal-basis" number="04" title="Legal Basis for Processing" delay={0.18}>
@@ -359,7 +334,7 @@ export default function PrivacyPage() {
 
             <Section id="retention" number="05" title="How Long We Keep Your Data" delay={0.2}>
               <P>
-                We retain contact form submissions for a maximum of{" "}
+                We retain enquiry and audit records for a maximum of{" "}
                 <strong className="font-semibold" style={{ color: "#222" }}>24 months</strong> from
                 receipt, or for the duration of any business relationship — whichever is longer.
               </P>
@@ -370,16 +345,20 @@ export default function PrivacyPage() {
             </Section>
 
             <Section id="sharing" number="06" title="Who We Share Data With" delay={0.22}>
-              <P>We do not sell your data. Your information may only be accessed by:</P>
+              <P>Access is limited to the people and providers needed for the relevant service.</P>
               <UL items={[
-                "GITS team members directly involved in responding to your enquiry",
-                "Email service providers (e.g. Google Workspace) bound by data processing agreements",
-                "Regulatory or law enforcement bodies if required by applicable law",
+                "Authorised GITS personnel responding to your enquiry or delivering an agreed project.",
+                "Vercel and Cloudflare for hosting and network services, as used by the relevant site.",
+                "Resend for transactional email and newsletter contact processing. Google and Microsoft services support business correspondence and inbox handling.",
+                "Groq for AI advisor responses and Sanity for conversation records and content, when those features are used.",
+                "Calendly for scheduling when you choose to use its external booking page.",
+                "Authorities or professional advisers where disclosure is required by law or necessary to handle a legal matter.",
               ]} />
+              <P>Providers may process information outside your country. Transfer arrangements and access requirements depend on the service and applicable law. External scheduling and social-media services provide their own privacy notices.</P>
             </Section>
 
-            <Section id="your-rights" number="07" title="Your Rights Under GDPR" delay={0.24}>
-              <P>As a data subject, you have the following rights:</P>
+            <Section id="your-rights" number="07" title="Your Data Rights" delay={0.24}>
+              <P>Depending on applicable law and the circumstances, you can request:</P>
               <UL items={[
                 "Access — request a copy of the data we hold about you",
                 "Rectification — request correction of inaccurate or incomplete data",
@@ -395,7 +374,7 @@ export default function PrivacyPage() {
                   style={{ color: "#6366f1", textDecoration: "underline", textUnderlineOffset: 3 }}>
                   {EMAIL}
                 </a>. We respond within{" "}
-                <strong className="font-semibold" style={{ color: "#222" }}>30 days</strong> per GDPR Article 12.
+                the applicable statutory timeframe, normally one month for requests covered by the GDPR. We will explain any permitted extension.
               </P>
             </Section>
 
@@ -404,12 +383,7 @@ export default function PrivacyPage() {
                 We take reasonable technical and organisational measures to protect your data —
                 including encrypted communications, access controls, and regular review of our practices.
               </P>
-              <P>
-                In the event of a breach likely to affect your rights, we will notify affected individuals
-                within{" "}
-                <strong className="font-semibold" style={{ color: "#222" }}>72 hours</strong> as
-                required by GDPR Article 33.
-              </P>
+              <P>Where a personal data breach requires notification, we assess the risk and notify the relevant authority and affected people within the timeframes required by applicable law.</P>
             </Section>
 
             <Section id="children" number="09" title="Children's Privacy" delay={0.28}>
@@ -426,7 +400,7 @@ export default function PrivacyPage() {
             <Section id="changes" number="10" title="Changes to This Policy" delay={0.3}>
               <P>
                 We may update this policy from time to time. The &quot;Last updated&quot; date always reflects
-                the most recent revision. Continued use of our website after changes constitutes acceptance.
+                the most recent revision. Material changes will be described here, with additional notice where required.
               </P>
             </Section>
 

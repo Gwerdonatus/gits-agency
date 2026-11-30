@@ -320,7 +320,7 @@ const blueprintItems: BlueprintItem[] = [
     desc: "Premium fashion store in Lagos — editorial product photography, clean taxonomy, conversion-optimized checkout.",
     accent: "#c4a060",
     image: "/projects/blueprints/sanmark.webp",
-    url: "https://sanmarkluxury.com/",
+    url: "/work/sanmark-luxury",
   },
   {
     id: "notgate",
@@ -368,8 +368,8 @@ function BlueprintRow({ item, reduceMotion }: { item: BlueprintItem; reduceMotio
   return (
     <motion.a
       href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={item.url.startsWith("https://") ? "_blank" : undefined}
+      rel={item.url.startsWith("https://") ? "noopener noreferrer" : undefined}
       initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
@@ -402,7 +402,7 @@ function BlueprintRow({ item, reduceMotion }: { item: BlueprintItem; reduceMotio
       </div>
 
       <span className="hidden sm:block shrink-0 text-sm text-gray-900 group-hover:opacity-70 transition">
-        View site →
+        {item.id === "sanmark" ? "View project" : "View site"}
       </span>
     </motion.a>
   );
@@ -501,7 +501,7 @@ function BlueprintsSection() {
           points={[
             "Books, reschedules, and confirms over WhatsApp and web",
             "Remembers each client's preferences automatically",
-            "Sends reminders so no-shows drop on their own",
+            "Sends appointment reminders to support attendance",
           ]}
           images={["/projects/blueprints/ai-spa-1.webp", "/projects/blueprints/ai-spa-2.webp"]}
         />
@@ -512,9 +512,9 @@ function BlueprintsSection() {
           accent="#60c480"
           paragraph="A custom dashboard built for a pet services business to replace a stack of spreadsheets the team no longer trusted. Scheduling, inventory, and billing live in one calm interface, so the whole team is looking at the same source of truth instead of three different tabs."
           points={[
-            "One schedule view for the whole team, no double-bookings",
+            "One shared schedule with booking conflict checks",
             "Inventory and billing tracked alongside appointments",
-            "Cut admin time by 60% for the business running it",
+            "The client reported a 60% reduction in administration time",
           ]}
           images={[
             "/projects/blueprints/pet-system-1.webp",
@@ -579,7 +579,7 @@ export default function WhatWeBuildPage() {
             className="mt-5 text-center text-gray-500 max-w-3xl mx-auto leading-relaxed text-sm sm:text-base"
           >
             GITS helps founders, startups, and teams launch websites, mobile apps, dashboards, and extensions with
-            strong UX, stable engineering, and automation that doesn&apos;t break in production.
+            strong UX, stable engineering, and automation with agreed checks, monitoring and recovery paths.
           </motion.p>
 
           <motion.div

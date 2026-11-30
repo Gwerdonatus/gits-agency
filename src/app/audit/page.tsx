@@ -448,7 +448,7 @@ export default function AuditsPage() {
 
                       <p className="text-xs text-white/55 leading-relaxed">
                         By submitting, you agree we can email you the audit. We don’t sell your data.{" "}
-                        <Link href="/privacy-policy" className="text-white/85 hover:underline">
+                        <Link href="/privacy" className="text-white/85 hover:underline">
                           Privacy
                         </Link>
                         .

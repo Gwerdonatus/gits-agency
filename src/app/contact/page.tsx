@@ -174,9 +174,16 @@ export default function ContactPage() {
 
   useEffect(() => {
     const context = resolveContactContext(window.location.search);
-    // Hydrate browser-only allowlisted query context once, without overwriting edits.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (context) setForm(p => ({ ...p, context: context.service.name + (context.example ? ` — ${context.example.title}` : "") }));
+    // Apply allowlisted URL context after hydration, preserving the server-rendered form.
+    const shipmentWorkflow = new URLSearchParams(window.location.search).get("workflow") === "shipment-readiness";
+    if (shipmentWorkflow || context) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setForm(p => ({
+        ...p,
+        context: shipmentWorkflow ? "Shipment-readiness workflow diagnostic" : context!.service.name + (context!.example ? ` — ${context!.example.title}` : ""),
+        projectType: shipmentWorkflow ? "Dashboard / Admin" : p.projectType,
+      }));
+    }
   }, []);
 
   const canSend = useMemo(() => {

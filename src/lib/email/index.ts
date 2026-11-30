@@ -18,11 +18,11 @@ function getResend(): Resend {
 }
 
 export const FROM = {
-  hello:    process.env.EMAIL_FROM_HELLO    ?? "Gits Technology <hello@gits.technology>",
-  support:  process.env.EMAIL_FROM_SUPPORT  ?? "Gits Support <support@gits.technology>",
-  audit:    process.env.EMAIL_FROM_AUDIT    ?? "Gits Audits <audit@gits.technology>",
-  contact:  process.env.EMAIL_FROM_CONTACT  ?? "Gits Contact <contact@gits.technology>",
-  projects: process.env.EMAIL_FROM_PROJECTS ?? "Gits Projects <projects@gits.technology>",
+  hello:    process.env.EMAIL_FROM_HELLO    ?? "GITS <hello@gits.technology>",
+  support:  process.env.EMAIL_FROM_SUPPORT  ?? "GITS Support <support@gits.technology>",
+  audit:    process.env.EMAIL_FROM_AUDIT    ?? "GITS Audits <audit@gits.technology>",
+  contact:  process.env.EMAIL_FROM_CONTACT  ?? "GITS Contact <contact@gits.technology>",
+  projects: process.env.EMAIL_FROM_PROJECTS ?? "GITS Projects <projects@gits.technology>",
 } as const;
 
 export const ADMIN = {
@@ -54,6 +54,8 @@ export function formatTimestamp(date = new Date()): string {
 // Used as the `text` fallback in every send call.
 export function generatePlainText(html: string): string {
   return html
+    .replace(/<div[^>]*data-skip-in-text="true"[^>]*>[\s\S]*?<\/div>\s*<\/div>/gi, "")
+    .replace(/[\u200B-\u200F\uFEFF]/g, "")
     // Remove <style> and <head> blocks entirely
     .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, "")
@@ -117,12 +119,10 @@ export async function sendEmailPair(
   adminOptions:    Omit<CreateEmailOptions, "from"> & { from: string },
   customerOptions: Omit<CreateEmailOptions, "from"> & { from: string }
 ): Promise<{ admin: SendResult; customer: SendResult }> {
-  const [admin, customer] = await Promise.allSettled([
-    sendEmail(adminOptions),
-    sendEmail(customerOptions),
-  ]);
-  return {
-    admin:    admin.status    === "fulfilled" ? admin.value    : { ok: false, error: String(admin.reason)    },
-    customer: customer.status === "fulfilled" ? customer.value : { ok: false, error: String(customer.reason) },
-  };
+  const admin = await sendEmail(adminOptions);
+  if (!admin.ok) {
+    return { admin, customer: { ok: false, error: "Operator notification was not accepted." } };
+  }
+  const customer = await sendEmail(customerOptions);
+  return { admin, customer };
 }
