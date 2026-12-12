@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
+import { advisorSeason } from "@/lib/advisor/season";
 
 /* ═══════════════════════════════════════════════════════════════
    GITS AI ADVISOR — v4.0 (White / Box Head)
@@ -143,7 +144,7 @@ type DiscoveryStage =
 ═══════════════════════════════════════════════════════════════ */
 const VKEY      = "gits_3d_v2";       // visitor profile
 const CKEY      = "gits_conv_v2";     // conversation state
-const GREETED_KEY = "gits_greeted";   // bubble shown flag — survives page nav
+const greetingKey = () => advisorSeason().key;
 
 interface VisitorData {
   name:    string;
@@ -211,10 +212,10 @@ function clearConv() {
 // Bubble shown flag — survives SPA navigation within same session
 // Uses sessionStorage so it resets on true new tab/window open
 function hasGreetedThisSession(): boolean {
-  try { return sessionStorage.getItem(GREETED_KEY) === "1"; } catch { return false; }
+  try { return sessionStorage.getItem(greetingKey()) === "1"; } catch { return false; }
 }
 function markGreetedThisSession() {
-  try { sessionStorage.setItem(GREETED_KEY, "1"); } catch {}
+  try { sessionStorage.setItem(greetingKey(), "1"); } catch {}
 }
 
 /* ─── MINI AVATAR for chat messages ──────────────────────────── */
@@ -504,6 +505,43 @@ function buildGITSRobot(THREE: any, scene: any) {
 
   scene.add(root);
 
+  if (advisorSeason().active) {
+    // Attach to the head so the hat follows the existing turns and nods.
+    antLGroup.visible = false;
+    antRGroup.visible = false;
+    const red = new THREE.MeshStandardMaterial({ color: 0xc82534, roughness: 0.85 });
+    const fur = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 1 });
+    const hat = new THREE.Group();
+    hat.position.set(0.05, HEAD_H / 2 + 0.05, 0);
+    hat.rotation.z = -0.20;
+    const brim = M(new THREE.SphereGeometry(1, 24, 12), fur);
+    brim.scale.set(1.43, 0.23, 1.14);
+    hat.add(brim);
+    const crown = M(new THREE.ConeGeometry(1.22, 1.65, 24), red, 0.32, 0.73, 0);
+    crown.scale.z = 0.82;
+    crown.rotation.z = -0.38;
+    hat.add(crown);
+    const tip = M(new THREE.ConeGeometry(0.32, 0.72, 18), red, 0.95, 1.18, 0);
+    tip.rotation.z = -1.65;
+    hat.add(tip);
+    hat.add(M(new THREE.SphereGeometry(0.28, 16, 12), fur, 1.30, 1.12, 0));
+    headGroup.add(hat);
+
+    // Small companion tree; no extra canvas, image download or interaction target.
+    const tree = new THREE.Group();
+    tree.position.set(-1.9, -2.55, 0.4);
+    const green = new THREE.MeshStandardMaterial({ color: 0x176b48, roughness: 0.9 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xe7b64e, emissive: 0x8a5c12, emissiveIntensity: 0.25 });
+    tree.add(M(new THREE.CylinderGeometry(0.12, 0.16, 0.38, 8), red, 0, 0.19, 0));
+    [0, 1, 2].forEach(i => tree.add(M(new THREE.ConeGeometry(0.68 - i * 0.16, 0.90, 16), green, 0, 0.78 + i * 0.43, 0)));
+    const star = M(new THREE.OctahedronGeometry(0.18), gold, 0, 2.18, 0);
+    tree.add(star);
+    [[-0.30, 0.65, 0.43], [0.27, 1.05, 0.33], [-0.15, 1.45, 0.26]].forEach(([x, y, z]) => {
+      tree.add(M(new THREE.SphereGeometry(0.09, 10, 8), gold, x, y, z));
+    });
+    root.add(tree);
+  }
+
   return {
     root, headGroup,
     scanLine, scanMat,
@@ -527,7 +565,6 @@ export default function GITSAdvisor3D() {
   const canvasRef     = useRef<HTMLCanvasElement>(null);
   const threeRef      = useRef<any>(null);
   const chatStarted   = useRef(false);
-  const msgsEndRef    = useRef<HTMLDivElement>(null);
   const msgsAreaRef   = useRef<HTMLDivElement>(null);
   const textareaRef   = useRef<HTMLTextAreaElement>(null);
   const historyRef    = useRef<{ role: string; content: string }[]>([]);
@@ -619,8 +656,9 @@ export default function GITSAdvisor3D() {
 
       const scene    = new THREE.Scene();
       const camera   = new THREE.PerspectiveCamera(42, W / H, 0.1, 100);
-      camera.position.set(0, 1.1, 11.5);
-      camera.lookAt(0, 1.1, 0);
+      const festive = advisorSeason().active;
+      camera.position.set(0, festive ? 1.6 : 1.1, festive ? 13.5 : 11.5);
+      camera.lookAt(0, festive ? 1.6 : 1.1, 0);
 
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
       renderer.setPixelRatio(dpr);
@@ -850,7 +888,8 @@ export default function GITSAdvisor3D() {
               txt = `👀 Hey — I see you exploring.\n\nAsk me anything — services, pricing, timelines.`;
             }
 
-            setBubble({ show: true, text: txt });
+            const season = advisorSeason();
+            setBubble({ show: true, text: season.active ? `${season.greeting}\n\n${txt}` : txt });
             if (threeRef.current) threeRef.current.anim.mode = "excited";
             setRobotMood("excited");
             setTimeout(() => {
@@ -861,7 +900,14 @@ export default function GITSAdvisor3D() {
       }
       window.addEventListener("scroll", onScroll, { passive: true });
 
-      const riseTimer = setTimeout(() => { if (anim.targetY < 0) anim.targetY = 0; }, 2600);
+      const riseTimer = setTimeout(() => {
+        if (anim.targetY < 0) anim.targetY = 0;
+        const season = advisorSeason();
+        if (season.active && !hasGreetedThisSession() && !chatStarted.current) {
+          markGreetedThisSession();
+          setBubble({ show: true, text: `${season.greeting}\n\nWhat would you like to build or improve?` });
+        }
+      }, 2600);
 
       function onMouse(e: MouseEvent) {
         if (!canvas) return;
@@ -914,16 +960,19 @@ export default function GITSAdvisor3D() {
 
   /* ── Auto-scroll ── */
   useEffect(() => {
+    if (!chatOpen) return;
     if (isAtBottomRef.current) {
-      msgsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      const area = msgsAreaRef.current;
+      area?.scrollTo({ top: area.scrollHeight, behavior: "smooth" });
     } else if (messages.length > 0) {
       const last = messages[messages.length - 1];
       if (last.role === "assistant") setNewMsgWhileUp(n => n + 1);
     }
-  }, [messages, isTyping]);
+  }, [messages, isTyping, chatOpen]);
 
   const scrollToBottom = useCallback(() => {
-    msgsEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const area = msgsAreaRef.current;
+    area?.scrollTo({ top: area.scrollHeight, behavior: "smooth" });
     setNewMsgWhileUp(0);
     isAtBottomRef.current = true;
   }, []);
@@ -1099,7 +1148,8 @@ export default function GITSAdvisor3D() {
       if (!vv) return;
       const onResize = () => {
         window.requestAnimationFrame(() => {
-          msgsEndRef.current?.scrollIntoView({ block: "end" });
+          const area = msgsAreaRef.current;
+          if (area && isAtBottomRef.current) area.scrollTop = area.scrollHeight;
         });
       };
       vv.addEventListener("resize", onResize);
@@ -1165,10 +1215,11 @@ export default function GITSAdvisor3D() {
           setIsTyping(false);
           setRobotMode("talking", 2800);
           const v = loadVisitor();
-          const greet = v?.name ? `Hey ${v.name}! 👋` : "Hey! 👋";
+          const season = advisorSeason();
+          const greet = season.active ? `${season.greeting}${v?.name ? ` Welcome back, ${v.name}.` : ""}` : v?.name ? `Hey ${v.name}! 👋` : "Hey! 👋";
           setMessages([{
             role: "assistant",
-            content: `${greet} I'm Alex from GITS.\n\nAsk me anything — what we offer, what it costs, how long it takes — or tell me what you're trying to build and I'll break it down for you.`,
+            content: `${greet}\n\nI'm Alex, GITS's AI advisor. What would you like to build or improve?`,
             time: Date.now(),
           }]);
           setQuickReplies(QUICK_INITIAL);
@@ -1178,18 +1229,21 @@ export default function GITSAdvisor3D() {
       }
     }
 
-    setTimeout(() => {
-      // Desktop only. Focusing on a phone throws the keyboard up the moment
-      // the panel opens, which covers the conversation before the visitor has
-      // read a word of it. On touch, let them tap the field themselves.
-      const isTouch = window.matchMedia("(max-width: 600px)").matches
-        || window.matchMedia("(pointer: coarse)").matches;
-      if (!isTouch) textareaRef.current?.focus();
-      msgsEndRef.current?.scrollIntoView({ behavior: "instant" });
-    }, 600);
   }, [setRobotMode]);
 
+  // Scroll only the conversation, never the animated panel or the page.
+  useEffect(() => {
+    if (!chatOpen) return;
+    const frame = requestAnimationFrame(() => {
+      const area = msgsAreaRef.current;
+      if (area) area.scrollTop = area.scrollHeight;
+      isAtBottomRef.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chatOpen]);
+
   const closeChat = useCallback(() => {
+    textareaRef.current?.blur();
     setChatOpen(false);
     setMenuOpen(false);
     setConfirmClear(false);
@@ -1213,19 +1267,13 @@ export default function GITSAdvisor3D() {
     return `${Math.floor(s / 3600)}h ago`;
   }
 
-  const statusLabel =
-    robotMood === "thinking" ? "Thinking…" :
-    robotMood === "talking"  ? "Responding…" :
-    robotMood === "excited"  ? "Excited!" :
-    "Online · AI-powered";
-
   /* ═════════════════════════════════════════════════════════
      JSX
   ═════════════════════════════════════════════════════════ */
   return (
     <>
       <style>{CSS}</style>
-      <div id="g3d-root" data-chat={chatOpen ? "1" : "0"}>
+      <div id="g3d-root" data-chat={chatOpen ? "1" : "0"} data-mood={robotMood}>
 
         {/* Speech bubble */}
         {bubble.show && !chatOpen && (
@@ -1242,12 +1290,12 @@ export default function GITSAdvisor3D() {
         )}
 
         {/* Chat panel */}
-        <div className={`g3d-chat${chatOpen ? " open" : ""}`} role="dialog" aria-label="GITS AI Advisor" aria-modal="true">
+        <div className={`g3d-chat${chatOpen ? " open" : ""}`} role="dialog" aria-label="Alex — GITS AI advisor" aria-modal="true">
 
           {/* Header */}
           <div className="g3d-head">
             <div className="g3d-head-ava">
-              <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+              <svg viewBox="0 -10 40 50" fill="none" width="40" height="44" aria-hidden="true">
                 <rect x="4" y="6" width="32" height="26" rx="4" fill="#F0F0EC" stroke="rgba(0,0,0,.06)" strokeWidth=".5"/>
                 <rect x="8" y="11" width="24" height="16" rx="3" fill="#0c0c0b"/>
                 <rect x="8" y="11" width="24" height="16" rx="3" fill="rgba(255,255,255,.04)"/>
@@ -1264,21 +1312,21 @@ export default function GITSAdvisor3D() {
                 <circle cx="4" cy="19" r="1.5" fill="rgba(255,255,255,.65)"/>
                 <circle cx="36" cy="19" r="3" fill="#0c0c0b" stroke="rgba(255,255,255,.15)" strokeWidth=".8"/>
                 <circle cx="36" cy="19" r="1.5" fill="rgba(255,255,255,.65)"/>
+                {advisorSeason().active && (
+                  <g transform="rotate(-9 20 6)">
+                    <path d="M6 5 Q10 -7 25 -8 Q33 -8 35 -1 L31 1 Q29 -3 25 -1 L31 5Z" fill="#c82534" />
+                    <rect x="5" y="3" width="28" height="6" rx="3" fill="#fffaf2" stroke="#e8e4df" strokeWidth=".6" />
+                    <circle cx="34" cy="0" r="3" fill="#fffaf2" />
+                  </g>
+                )}
               </svg>
-              <span className="g3d-status"/>
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="g3d-head-name">GITS Advisor</div>
-              <div className="g3d-head-sub">
-                <span className={`g3d-dot${robotMood === "thinking" ? " thinking" : robotMood === "talking" ? " talking" : ""}`}/>
-                {statusLabel}
+              <div className="g3d-head-name" style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                Alex
+                <span className="g3d-active-dot" role="img" aria-label="Active" />
               </div>
             </div>
-            <button className="g3d-icon-btn g3d-clear-btn" onClick={() => { setConfirmClear(c => !c); setMenuOpen(false); }} aria-label="Clear conversation" title="Clear chat">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-              </svg>
-            </button>
             <div style={{ position: "relative" }}>
               <button className="g3d-icon-btn" onClick={() => { setMenuOpen(o => !o); setConfirmClear(false); }} aria-label="Menu">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
@@ -1355,13 +1403,11 @@ export default function GITSAdvisor3D() {
             {isTyping && (
               <div className="g3d-row assistant">
                 <span dangerouslySetInnerHTML={{ __html: AVATAR_SVG }}/>
-                <div className="g3d-typing-wrap">
+                <div className="g3d-typing-wrap" role="status" aria-label="Advisor is typing">
                   <div className="g3d-dots"><span/><span/><span/></div>
-                  <span className="g3d-typing-label">typing</span>
                 </div>
               </div>
             )}
-            <div ref={msgsEndRef} style={{ height: 1 }}/>
           </div>
 
           {/* Scroll to bottom button */}
@@ -1378,10 +1424,10 @@ export default function GITSAdvisor3D() {
           {quickReplies.length > 0 && !isTyping && (
             <div className="g3d-quicks">
               <div className="g3d-quicks-inner">
-                {quickReplies.map((q, i) => (
+                {quickReplies.slice(0, 3).map((q, i) => (
                   <button key={i} className="g3d-q" style={{ animationDelay: `${i * 45}ms` }}
                     onClick={() => { setQuickReplies([]); sendMessage(q.val); }}>
-                    {q.label}
+                    {q.label.replace(/^[^\p{L}\p{N}]+/u, "")}
                   </button>
                 ))}
               </div>
@@ -1391,7 +1437,7 @@ export default function GITSAdvisor3D() {
           {/* Input row */}
           <div className="g3d-input-row">
             <textarea ref={textareaRef} className="g3d-input" value={inputVal} rows={1}
-              placeholder="Ask me anything…" autoComplete="off" enterKeyHint="send"
+              placeholder="Type your message…" aria-label="Your message" autoComplete="off" enterKeyHint="send"
               onChange={e => {
                 setInputVal(e.target.value);
                 e.target.style.height = "auto";
@@ -1414,10 +1460,6 @@ export default function GITSAdvisor3D() {
               )}
             </button>
           </div>
-          <div className="g3d-footer">
-            <span>GITS · clarity · speed · quality</span>
-            <span className="g3d-footer-hint">↵ send · shift+↵ new line</span>
-          </div>
         </div>
 
         {/* Unread badge */}
@@ -1428,7 +1470,7 @@ export default function GITSAdvisor3D() {
         {/* 3D Robot canvas */}
         <canvas ref={canvasRef} className="g3d-canvas"
           onClick={openChat} role="button" tabIndex={0}
-          aria-label="Chat with GITS AI Advisor"
+          aria-label="Chat with Alex, GITS AI advisor"
           onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openChat(); } }}
         />
       </div>
@@ -1560,6 +1602,7 @@ const CSS = `
 .g3d-status { position:absolute; bottom:2px; right:2px; width:9px; height:9px; border-radius:50%; background:var(--gw3); border:2px solid var(--gb3); animation:g3d-status 2.4s ease-in-out infinite; }
 @keyframes g3d-status { 0%,100%{opacity:1} 50%{opacity:.45} }
 .g3d-head-name { font-size:13px; font-weight:700; color:var(--gw); letter-spacing:-0.025em; }
+.g3d-active-dot { width:7px; height:7px; border-radius:50%; background:#16a34a; flex-shrink:0; }
 .g3d-head-sub { font-family:var(--gm); font-size:8.5px; color:var(--gw3); display:flex; align-items:center; gap:4px; letter-spacing:.05em; margin-top:1px; }
 .g3d-dot { width:5px; height:5px; border-radius:50%; background:var(--gw3); flex-shrink:0; animation:g3d-status 2.5s ease infinite; }
 .g3d-dot.thinking { background:#f0a040; animation:g3d-think 0.7s ease infinite; }
@@ -1586,7 +1629,8 @@ const CSS = `
 .g3d-menu-wa { color:#4ade80; }
 .g3d-menu-wa:hover { background:rgba(74,222,128,.08); }
 .g3d-menu-div { height:1px; background:var(--gbr); margin:4px 0; }
-.g3d-msgs { flex:1; overflow-y:auto; padding:14px 12px 6px; display:flex; flex-direction:column; gap:10px; scroll-behavior:smooth; min-height:80px; scrollbar-width:thin; scrollbar-color:var(--gb4) transparent; }
+.g3d-msgs { flex:1; overflow-y:auto; overscroll-behavior:contain; padding:14px 12px 6px; display:flex; flex-direction:column; gap:10px; min-height:0; scrollbar-width:thin; scrollbar-color:var(--gb4) transparent; }
+.g3d-msgs > * { flex-shrink:0; }
 .g3d-msgs::-webkit-scrollbar { width:3px; }
 .g3d-msgs::-webkit-scrollbar-track { background:transparent; }
 .g3d-msgs::-webkit-scrollbar-thumb { background:var(--gb4); border-radius:3px; }
@@ -1634,8 +1678,6 @@ const CSS = `
 .g3d-send.sending { background:var(--gb4); opacity:1 !important; cursor:default; }
 .g3d-send-spin { animation:g3d-spin 1s linear infinite; transform-origin:center; }
 @keyframes g3d-spin { from{stroke-dashoffset:56} to{stroke-dashoffset:0} }
-.g3d-footer { display:flex; align-items:center; justify-content:space-between; font-family:var(--gm); font-size:8px; color:var(--gw4); letter-spacing:.08em; padding:5px 12px 9px; background:var(--gb3); flex-shrink:0; }
-.g3d-footer-hint { opacity:0.55; }
 @media(max-width:440px){
   #g3d-root { bottom:14px!important; right:12px!important; }
   .g3d-canvas { width:100px!important; height:145px!important; }
@@ -1655,28 +1697,43 @@ const CSS = `
 
 /* ══════════════════════════════════════════════════════════════
    SOFT LIGHT TREATMENT
-   A white card, a pale spectrum wash behind the conversation, pill
-   controls and dark text on light ground.
+   A white card with one soft blue semicircle rising from the bottom.
+   Solid message surfaces preserve contrast over the decorative wash.
    ══════════════════════════════════════════════════════════════ */
-.g3d-chat { background:#ffffff; border:1px solid rgba(5,5,5,0.07); border-radius:28px; }
+.g3d-chat {
+  background:#ffffff;
+  border:1px solid rgba(5,5,5,0.07);
+  border-radius:28px;
+}
+.g3d-chat::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse 90% 62% at 50% 110%,
+    #5485f2 0%, #86a9f7 40%, #dce6ff 63%, rgba(255,255,255,0) 85%);
+  opacity:0;
+  transform:scaleY(.55);
+  transform-origin:bottom;
+  transition:opacity .45s ease,transform .65s cubic-bezier(.22,1,.36,1);
+}
+.g3d-chat:has(.g3d-input:focus)::before { opacity:1; transform:scaleY(1); }
+@media(prefers-reduced-motion:reduce){
+  .g3d-chat::before { transition:none; }
+}
 .g3d-head { background:#ffffff; border-bottom:1px solid rgba(5,5,5,0.06); padding:14px 14px 12px; }
 .g3d-head-name { color:#1a1a1f; }
 .g3d-head-sub  { color:#86868f; }
 
-/* The conversation sits on a pale spectrum, which is what gives the panel
-   its warmth without introducing a brand colour. */
+/* Let the single background flow behind messages, prompts and composer. */
 .g3d-msgs {
   padding:18px 14px 10px;
-  background:
-    radial-gradient(120% 80% at 8% 92%,  rgba(184,236,196,0.30) 0%, rgba(184,236,196,0) 55%),
-    radial-gradient(110% 70% at 92% 88%, rgba(190,196,250,0.34) 0%, rgba(190,196,250,0) 58%),
-    radial-gradient(90% 60% at 88% 12%,  rgba(250,206,222,0.30) 0%, rgba(250,206,222,0) 60%),
-    radial-gradient(80% 55% at 12% 8%,   rgba(252,232,198,0.26) 0%, rgba(252,232,198,0) 62%),
-    #ffffff;
+  background:transparent;
 }
 .g3d-msgs::-webkit-scrollbar-thumb { background:rgba(5,5,5,0.14); }
 
-.g3d-bub { background:rgba(255,255,255,0.86); border:1px solid rgba(5,5,5,0.07); color:#1a1a1f; border-radius:18px; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.g3d-bub { background:#ffffff; border:1px solid rgba(5,5,5,0.07); color:#1a1a1f; border-radius:18px; }
 .g3d-bub strong { color:#1a1a1f; }
 .g3d-row.user .g3d-bub { background:#1a1a1f; border-color:#1a1a1f; color:#ffffff; }
 .g3d-row.user .g3d-bub strong { color:#ffffff; }
@@ -1684,21 +1741,21 @@ const CSS = `
 
 /* Quick prompts as pills */
 .g3d-quicks { padding:6px 14px 12px; }
-.g3d-q { background:rgba(5,5,5,0.045); border:1px solid transparent; color:#55555f; font-size:11.5px; padding:8px 14px; border-radius:100px; }
-.g3d-q:hover { background:rgba(5,5,5,0.075); border-color:rgba(5,5,5,0.10); color:#1a1a1f; }
+.g3d-quicks-inner { flex-wrap:wrap; overflow:visible; padding:0; }
+.g3d-q { background:rgba(255,255,255,0.96); border:1px solid rgba(5,5,5,0.08); color:#414147; font-size:11.5px; padding:8px 14px; border-radius:100px; }
+.g3d-q:hover { background:#ffffff; border-color:rgba(5,5,5,0.20); color:#1a1a1f; }
 
 /* Composer: pill field, round send */
-.g3d-input-row { background:#ffffff; border-top:1px solid rgba(5,5,5,0.06); padding:10px 12px 12px; gap:8px; }
-.g3d-input { background:rgba(5,5,5,0.04); border:1px solid transparent; border-radius:100px; color:#1a1a1f; padding:11px 16px; }
+.g3d-input-row { background:transparent; border-top:0; padding:10px 12px 12px; gap:8px; }
+.g3d-input { background:#ffffff; border:1px solid rgba(5,5,5,0.10); border-radius:100px; color:#1a1a1f; padding:11px 16px; }
 .g3d-input::placeholder { color:#86868f; }
-.g3d-input:focus { background:#ffffff; border-color:rgba(5,5,5,0.14); box-shadow:0 0 0 3px rgba(108,116,248,0.10); }
+.g3d-input:focus { background:#ffffff; border-color:#4169d1; box-shadow:0 0 0 3px rgba(65,105,209,0.15); }
 .g3d-send { background:#1a1a1f; color:#ffffff; border:none; border-radius:50%; }
 .g3d-send:hover:not(:disabled) { background:#000000; }
 .g3d-send:disabled { background:rgba(5,5,5,0.10); color:#a9a9b2; }
 
 .g3d-icon-btn, .g3d-close { color:#86868f; }
 .g3d-icon-btn:hover, .g3d-close:hover { color:#1a1a1f; background:rgba(5,5,5,0.05); }
-.g3d-footer, .g3d-footer-hint { background:#ffffff; color:#86868f; border-top-color:rgba(5,5,5,0.06); }
 .g3d-menu { background:#ffffff; border:1px solid rgba(5,5,5,0.08); }
 .g3d-menu-item { color:#55555f; }
 .g3d-menu-item:hover { background:rgba(5,5,5,0.05); color:#1a1a1f; }

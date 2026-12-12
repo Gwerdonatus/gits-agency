@@ -51,8 +51,8 @@ const SERVICES = [
     whatWeBuild: ["AI assistants and agents","Customer support automation","Lead qualification systems","Workflow automation","Reporting automation","WhatsApp & email automation","AI-powered business tools","Custom AI integrations"],
     idealFor: ["Customer support teams handling high volume","Sales teams qualifying leads at scale","Growing businesses seeking efficiency","Organizations reducing operational costs"],
     benefits: ["Reduced manual workload across teams","Faster response times for customers","Better customer experiences at scale","Increased productivity without extra headcount"],
-    image: "/services/ai.webp",
-    imageAlt: "AI automation dashboard showing workflow and conversation analytics",
+    image: "/services/ai-human-collaboration.webp",
+    imageAlt: "A warm brown human hand reaching toward a detailed silver robotic hand",
     accent: "rgba(168,85,247,0.18)",
     accentHex: "#9333ea",
     accentLight: "rgba(168,85,247,0.08)",
@@ -67,8 +67,8 @@ const SERVICES = [
     whatWeBuild: ["CRM systems","Inventory management systems","Admin dashboards","Employee portals","Reporting platforms","Vendor management systems","Internal workflow tools","Operations management systems"],
     idealFor: ["Multi-branch businesses","Healthcare providers","Educational institutions","Organizations with complex operations"],
     benefits: ["Centralized operations and visibility","Better team productivity","Improved reporting and decision-making","Reduced manual errors and duplication"],
-    image: "/services/tools.webp",
-    imageAlt: "Custom CRM dashboard with analytics, pipeline, and team views",
+    image: "/services/tools-operations-neutral.webp",
+    imageAlt: "Layered workflow cards, a translucent interface panel and an amber cursor",
     accent: "rgba(245,158,11,0.16)",
     accentHex: "#d97706",
     accentLight: "rgba(245,158,11,0.08)",
@@ -83,8 +83,8 @@ const SERVICES = [
     whatWeBuild: ["Payment integrations (Stripe, Paystack)","REST & GraphQL API development","CRM & marketing integrations","WhatsApp & email integrations","Data synchronization pipelines","Third-party service integrations","Custom automation workflows","Webhook and event systems"],
     idealFor: ["E-commerce businesses needing smooth checkout","SaaS platforms expanding capabilities","Organizations using multiple disconnected tools","Growing companies ready to automate"],
     benefits: ["Reduced duplicate data entry","Better data accuracy across systems","Faster business processes end-to-end","Easier scalability as you grow"],
-    image: "/services/integrations.webp",
-    imageAlt: "API integration diagram showing connected services and data flows",
+    image: "/services/integrations-charcoal.webp",
+    imageAlt: "Interlocking black and smoked-glass panels illustrating connected systems",
     accent: "rgba(59,130,246,0.18)",
     accentHex: "#3b82f6",
     accentLight: "rgba(59,130,246,0.08)",
@@ -232,13 +232,13 @@ function MobileServiceBand({
       {/* Photograph in colour, drifting slightly against the band. */}
       <motion.div
         {...stagger(0.14)}
-        className="mt-8 relative w-full aspect-[16/10] overflow-hidden"
+        className={`mt-8 relative w-full overflow-hidden ${s.slug === "internal-tools-crm" ? "aspect-[4/3]" : "aspect-[16/10]"}`}
       >
         <motion.img
           src={s.image}
           alt={s.imageAlt}
           className="absolute inset-0 h-full w-full object-cover"
-          style={reduced ? undefined : { y: imageY, scale: 1.12 }}
+          style={reduced || i >= 2 ? undefined : { y: imageY, scale: 1.12 }}
           loading={i === 0 ? "eager" : "lazy"}
           draggable={false}
         />
@@ -509,7 +509,9 @@ export default function ServicesPage() {
                   style={{ width: 340 }}
                 >
                   <img
-                    src={activeService.image}
+                    src={activeService.slug === "integrations-apis"
+                      ? "/services/integrations-charcoal-portrait.webp"
+                      : activeService.image}
                     alt={activeService.imageAlt}
                     className="absolute inset-0 w-full h-full"
                     style={{ objectFit: "cover", objectPosition: "center center" }}
