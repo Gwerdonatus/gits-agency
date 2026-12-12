@@ -186,34 +186,23 @@ function MobileServiceBand({
     <div
       ref={ref}
       style={{ background: shade.bg, color: shade.ink }}
-      className="px-6 py-16 overflow-hidden"
+      className="px-6 pb-16"
     >
-      <motion.div {...stagger(0)} className="flex items-baseline justify-between">
+      <div
+        className="sticky top-16 sm:top-[72px] z-30 -mx-6 flex min-h-16 items-center justify-between gap-5 border-b px-6 py-4"
+        style={{ background: shade.bg, borderColor: shade.rule }}
+        aria-label={`Service ${i + 1} of ${total}: ${s.title}`}
+      >
         <span
-          className="font-[family-name:var(--font-mono)] text-[11px] tracking-[0.22em]"
+          className="shrink-0 font-[family-name:var(--font-mono)] text-[11px] tracking-[0.22em]"
           style={{ color: shade.quiet }}
         >
           {String(i + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
         </span>
-        {i === 0 && (
-          <span
-            className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.18em]"
-            style={{ color: shade.quiet }}
-          >
-            Most requested
-          </span>
-        )}
-      </motion.div>
-
-      {/* Rule draws itself across as the band enters. */}
-      <motion.div
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: 1 }}
-        viewport={{ once: true, margin: "-40px" }}
-        transition={{ duration: reduced ? 0 : 0.8, ease: easeOut, delay: reduced ? 0 : 0.05 }}
-        style={{ background: shade.rule, transformOrigin: "left" }}
-        className="mt-4 h-px w-full"
-      />
+        <span className="min-w-0 text-right text-[12px] font-medium leading-snug">
+          {s.title}
+        </span>
+      </div>
 
       <motion.h3
         {...stagger(0.06)}
