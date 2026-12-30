@@ -18,7 +18,7 @@ import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import ServicesOverview from "@/components/ServicesOverview";
 import ProcessFlow from "@/components/ProcessFlow";
-import BlueprintsMiniCaseStudies from "@/components/BlueprintsMiniCaseStudies";
+import FeaturedWork from "@/components/FeaturedWork";
 import { BreadcrumbSchema, FAQSchema } from "./structured-data";
 
 const SITE_URL = "https://gits.technology";
@@ -112,7 +112,7 @@ export default function Home() {
       <Hero />
       <ServicesOverview />
       <ProcessFlow />
-      <BlueprintsMiniCaseStudies />
+      <FeaturedWork />
     </>
   );
 }
