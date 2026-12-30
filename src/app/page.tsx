@@ -19,6 +19,7 @@ import Hero from "@/components/Hero";
 import ServicesOverview from "@/components/ServicesOverview";
 import ProcessFlow from "@/components/ProcessFlow";
 import BlueprintsMiniCaseStudies from "@/components/BlueprintsMiniCaseStudies";
+import HomeQuestions from "@/components/HomeQuestions";
 import { BreadcrumbSchema, FAQSchema } from "./structured-data";
 
 const SITE_URL = "https://gits.technology";
@@ -62,38 +63,30 @@ export const metadata: Metadata = {
   },
 };
 
-// ── Homepage FAQs — for FAQPage schema ────────────────────────────────────
-// These target informational queries about GITS specifically.
-// High value for AEO: AI models answering "what is GITS?" or "does GITS
-// build mobile apps?" will find these.
+// ── Homepage FAQs ─────────────────────────────────────────────────────────
+// Shown on the page and sent to search engines from this one list: Google
+// only accepts FAQ data that visitors can also read. Keep the promises in
+// step with the terms page and the service pages.
 const HOMEPAGE_FAQS = [
   {
-    q: "What does GITS build?",
-    a: "GITS (Gwer Intelligent Tech Solutions) builds SaaS platforms, mobile apps (iOS and Android), AI automation systems, business websites, internal tools and CRM systems, and API integrations for startups and businesses worldwide.",
+    q: "How much will it cost?",
+    a: "It depends on what you need built. Before any work starts, you get a written proposal with the scope, the price and each stage. A deposit of 40 to 50% starts the project. Hosting and other outside services are paid separately.",
   },
   {
-    q: "Where is GITS based?",
-    a: "GITS is based in Abuja, Nigeria, and operates as a fully remote agency available to work with businesses internationally.",
+    q: "How long will it take?",
+    a: "A focused website usually takes 4 to 6 weeks. A focused custom system or automation usually takes 4 to 8 weeks, and larger projects take longer. You get a clear timeline before you commit to anything.",
   },
   {
-    q: "How much does GITS charge?",
-    a: "Project pricing follows an agreed scope, dependencies, milestones and support. Ask for a scoped proposal.",
+    q: "Who will I be working with?",
+    a: "A small team led by our founder, Gwer Msughter Donatus, a software engineer in Abuja, Nigeria. We work remotely with businesses worldwide.",
   },
   {
-    q: "How do I contact GITS?",
-    a: "You can contact GITS via WhatsApp at +2349034360747, book a call at https://calendly.com/donatusgwer, or submit a project enquiry at https://gits.technology/contact.",
+    q: "Will I own what you build?",
+    a: "Yes. Once the project is fully paid, everything we made for you is yours, including the code.",
   },
   {
-    q: "Does GITS offer a free audit?",
-    a: "Yes. GITS offers a free website audit covering UX clarity, conversion friction, performance, SEO fundamentals, and accessibility. It is returned within 24–72 hours on weekdays with no obligation to hire GITS. Request it at https://gits.technology/audit.",
-  },
-  {
-    q: "What technology does GITS use?",
-    a: "GITS primarily uses Next.js, React, and TypeScript for web development; React Native for mobile apps; Node.js and PostgreSQL for backend systems; and integrates OpenAI and Anthropic Claude for AI features. Deployments are on Vercel, AWS, and GCP.",
-  },
-  {
-    q: "Who is the founder of GITS?",
-    a: "GITS was founded by Gwer Msughter Donatus, a backend engineer and AI systems specialist based in Abuja, Nigeria.",
+    q: "What happens after launch?",
+    a: "You get 30 days of support. After that, you can keep us on for updates and new features, or run it yourself.",
   },
 ];
 
@@ -113,6 +106,7 @@ export default function Home() {
       <ServicesOverview />
       <ProcessFlow />
       <BlueprintsMiniCaseStudies />
+      <HomeQuestions questions={HOMEPAGE_FAQS} />
     </>
   );
 }
