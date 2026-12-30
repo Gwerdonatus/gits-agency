@@ -1,0 +1,97 @@
+.art {
+  position: absolute;
+  inset: 0;
+}
+.art img,
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art img {
+  object-fit: cover;
+  transition: opacity 0.5s;
+}
+/* The empty studio, with the sphere's shadow, behind the live sphere. */
+.stage {
+  background: url("/services/layered-sphere-studio.webp") center / cover;
+  opacity: 0;
+}
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  /* Swiping up and down still scrolls the page. */
+  touch-action: pan-y;
+}
+.art[data-ready="true"] .stage {
+  opacity: 1;
+}
+.art[data-ready="true"] img {
+  opacity: 0;
+}
+.controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.controls > * {
+  white-space: nowrap;
+  pointer-events: auto;
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.controls button {
+  flex: none;
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  backdrop-filter: blur(12px);
+  transition: background 0.25s;
+}
+.controls button:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+.controls a {
+  margin-right: auto;
+  background: #fff;
+  color: #0b0b12;
+  animation: arrive 0.5s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+.controls > :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .controls a {
+    animation: none;
+  }
+}
+@media (max-width: 899px) {
+  .controls {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+  }
+  .controls > * {
+    padding: 10px 15px;
+    font-size: 0.875rem;
+  }
+}

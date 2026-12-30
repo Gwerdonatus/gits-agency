@@ -1,9 +1,10 @@
-"""The layered sphere on the homepage (public/services/layered-sphere*.webp).
+"""The pictures behind the interactive sphere on the homepage.
 
+The sphere itself is live 3D (src/components/sphere-art/scene.ts). These are
+the picture shown until it is ready, and the empty studio it sits in.
 Needs Blender as a Python module: pip install bpy==5.2.6 numpy (Python 3.13)
-  python layered-sphere.py globedark 1200 1330 80 /absolute/path/tall.png
-  python layered-sphere.py globedarkwide 1200 825 80 /absolute/path/wide.png
-Leave out "dark" for the version on a white background.
+  python layered-sphere.py globedark 1152 1000 64 /absolute/path/still.png
+  python layered-sphere.py globedarkplate 1152 1000 64 /absolute/path/plate.png
 """
 import bpy,sys,math,numpy as np
 a=sys.argv; which,W,H,SPP,out=a[1],int(a[2]),int(a[3]),int(a[4]),a[5]
@@ -46,7 +47,7 @@ def room(col,floor=0,back=3.2):
     prof=[(-9,floor)]+[(back-1.6+1.6*math.sin(t),floor+1.6-1.6*math.cos(t)) for t in np.linspace(0,math.pi/2,24)]+[(back,12)]
     v=[(x,y,z) for x in(-14,14) for y,z in prof];n=len(prof);mesh(v,[(j,j+1,n+j+1,n+j) for j in range(n-1)],mat(lin(col),.9))
 if which.startswith('globe'):
-    dark='dark' in which;wide='wide' in which
+    dark='dark' in which;plate='plate' in which
     room('#101a33' if dark else '#ffffff',floor=-1.56,back=5);N=64;na,nr=300,30
     P2=[(0,'#0b1a44'),(.24,'#1238a0'),(.46,'#2f6df0'),(.62,'#9dc0fa'),(.76,'#f4f7fc'),(1,'#ffffff')]
     A=np.linspace(0,2*np.pi,na,endpoint=False)
@@ -61,9 +62,10 @@ if which.startswith('globe'):
         h=1.5*2/N*.6;b=.009;rad=list(np.linspace(.001,max(R-b,.002),nr))
         prof=[(r,0) for r in rad]+[(R,b),(R,h-b)]+[(r,h) for r in rad[::-1]]
         v=np.stack([pt(np.full(na,r),d) for r,d in prof],1)
-        mesh(v,[f[::-1] for f in grid(na,len(prof),wrapu=True)],mat(ramp(P2,t),.34,Coat_Weight=.3,Coat_Roughness=.18))
+        o=mesh(v,[f[::-1] for f in grid(na,len(prof),wrapu=True)],mat(ramp(P2,t),.34,Coat_Weight=.3,Coat_Roughness=.18))
+        o.visible_camera=not plate  # the plate keeps only the shadow
     area((-3.8,-4.2,4.8),(0,0,0),1.3,760 if not dark else 900,(1,.97,.93));area((5,-3,1.5),(0,0,0),4,130,(.82,.89,1));world((.95,.97,1) if not dark else (.35,.45,.75),.95 if not dark else .5)
-    camera((0,-11,1.75),(0,0,-.04 if not wide else -.1),88 if wide else 75)
+    camera((0,-11,1.75),(0,0,-.04),79)
 sc.render.engine='CYCLES';c=sc.cycles;c.device='CPU';c.samples=SPP;c.use_adaptive_sampling=True;c.adaptive_threshold=.02;c.use_denoising=True;c.denoiser='OPENIMAGEDENOISE';c.max_bounces=6
 sc.render.resolution_x,sc.render.resolution_y=W,H;sc.view_settings.view_transform='AgX'
 try:sc.view_settings.look='AgX - Medium High Contrast'
