@@ -327,11 +327,11 @@ const cardsData: CardData[] = [
     // Websites, platforms and apps. Source and renderer: scripts/hero-film.
     bgVideo: "/hero/websites-film.mp4",
     bgVideoPortrait: "/hero/websites-film-portrait.mp4",
-    dwellMs: 14000, // the length of the film
-    stillAt: 12.5,
+    dwellMs: 15600, // the length of the film
+    stillAt: 14,
     light: true,
     deepFrom: 3.8, // the stretch where the page is blue
-    deepUntil: 6.9,
+    deepUntil: 7.3,
     href: "/services/websites-digital-experiences",
   },
   {

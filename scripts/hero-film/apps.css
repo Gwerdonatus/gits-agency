@@ -1,0 +1,76 @@
+/* The made-up products in apps.js. Phones are 280 wide, platforms 800. */
+.app-icon { position: relative; width: 100%; height: 100%; border-radius: 24%; display: grid; place-items: center; overflow: hidden; box-shadow: 0 1.5px 1px #ffffff80 inset, 0 -2px 3px #0000001f inset; }
+.app-icon svg { width: 100%; height: 100%; display: block; }
+.float, .opening { z-index: 1; }
+.float { position: absolute; left: 0; top: 0; border-radius: 24%; box-shadow: 0 4px 10px rgba(80,16,0,.12), 0 26px 44px -10px rgba(80,16,0,.42); }
+.opening { position: absolute; left: 0; top: 0; overflow: hidden; background: #101014; box-shadow: 0 6px 16px rgba(80,16,0,.14), 0 44px 80px -14px rgba(80,16,0,.45); }
+.opening > .app-icon { position: absolute; inset: 0; border-radius: 0; box-shadow: none; }
+.opening > .phone { position: absolute; left: 0; top: 0; width: 280px; transform-origin: 0 0; }
+.phone .face, .face { position: static; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.phone h2, .phone h3, .phone h4, .phone strong, .tablet h3, .tablet h4, .window h3 { font-weight: 600; letter-spacing: -.035em; }
+.phone small { font-size: 13px; }
+
+.phone.app-wallet { background: radial-gradient(110% 60% at 90% 0, #2b3f9e, #0b1030 70%); color: #fff; padding: 42px 18px 0; }
+.app-wallet header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 17px; font-weight: 600; }
+.app-wallet header i { margin-left: auto; width: 20px; height: 12px; border: solid #fff; border-width: 2.5px 0; }
+.app-wallet > small { color: #aab6e8; }
+.app-wallet h2 { font-size: 41px; line-height: 1.15; } .app-wallet h2 b { font-weight: 600; } .app-wallet h2 u { text-decoration: none; color: #8e9bd6; font-size: 25px; }
+.app-wallet .cards { position: relative; height: 132px; margin: 44px 0 20px; }
+.app-wallet .cards div { position: absolute; inset: 0; border-radius: 18px; background: #ff6b4a; transform-origin: 50% 0; }
+.app-wallet .cards div:nth-child(2) { background: #2fd08c; }
+.app-wallet .cards div:nth-child(3) { background: radial-gradient(circle at 100% 120%, #ffb400 0 44%, #fff0 44.6%), radial-gradient(circle at 70% -30%, #ffe97a 0 40%, #fff0 40.6%), #ffd400; color: #101014; padding: 15px 17px; display: flex; flex-direction: column; justify-content: space-between; font-weight: 600; font-size: 16px; }
+.app-wallet em { font-style: normal; font-size: 20px; letter-spacing: -.03em; }
+.app-wallet h4 { font-size: 15px; margin-bottom: 10px; letter-spacing: -.01em; }
+.app-wallet .faces { display: flex; justify-content: space-between; margin-bottom: 14px; } .app-wallet .faces .face { width: 48px; height: 48px; border: 2.5px solid #5b7dff; }
+.app-wallet p { display: flex; align-items: center; gap: 11px; padding: 7px 0; font-size: 15px; font-weight: 500; } .app-wallet p b { margin-left: auto; font-weight: 600; } .app-wallet p i { width: 34px; height: 34px; border-radius: 11px; padding: 6px; }
+
+.phone.app-food { background: #f4f7f1; padding: 42px 14px 0; }
+.app-food header { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; } .app-food small { display: block; color: #6c776f; font-weight: 400; letter-spacing: 0; }
+.app-food .chips { display: flex; gap: 7px; margin: 13px 0 12px; } .app-food .chips span { padding: 7px 14px; border-radius: 99px; background: #fff; font-size: 14px; font-weight: 500; } .app-food .chips .on { background: #0b0b12; color: #fff; }
+.app-food .dish { position: relative; border-radius: 26px; padding: 12px 16px 14px; background: linear-gradient(#ffe04d 0 128px, #fff 128px); } .app-food .bowl { width: 172px; margin: 0 auto 8px; border-radius: 50%; box-shadow: 0 16px 26px -8px rgba(60,40,0,.45); } .app-food .bowl svg { display: block; }
+.app-food strong { font-size: 20px; } .app-food footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 20px; font-weight: 600; } .app-food footer i { width: 36px; height: 36px; border-radius: 12px; background: #10ab6c; color: #fff; display: grid; place-items: center; font-style: normal; font-weight: 500; font-size: 25px; line-height: 1; }
+.app-food .pair { display: flex; gap: 10px; margin-top: 10px; } .app-food .pair div { flex: 1; padding: 10px 12px; border-radius: 20px; background: #fff; font-size: 15px; } .app-food .pair b { font-weight: 600; } .app-food .pair svg { width: 62px; display: block; margin: 0 auto 6px; }
+.app-food .basket { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 50px; padding: 0 18px; border-radius: 18px; background: #10ab6c; color: #fff; display: flex; align-items: center; justify-content: space-between; font-size: 16px; font-weight: 500; } .app-food .basket b { font-weight: 600; }
+
+.app-hello > img { height: 100%; object-fit: cover; object-position: 47% 0; }
+.app-hello .who { position: absolute; left: 0; right: 0; top: 40px; text-align: center; color: #fff; font-size: 19px; letter-spacing: -.02em; text-shadow: 0 1px 14px rgba(0,20,50,.6); } .app-hello .who b { font-weight: 600; } .app-hello .who small { display: block; font-size: 15px; letter-spacing: 0; }
+.app-hello .dock { position: absolute; left: 0; right: 0; bottom: 0; height: 178px; padding: 40px 16px 0; display: flex; justify-content: space-between; border-radius: 34px 34px 0 0; background: linear-gradient(#0a6f78, #06343f); } .app-hello .dock i { width: 50px; height: 50px; padding: 13px; border-radius: 50%; background: #ffffff30; } .app-hello .dock .end { background: #ff3b4e; }
+.app-hello .dock::after { content: ""; position: absolute; left: 50%; bottom: 12px; width: 92px; height: 4px; margin-left: -46px; border-radius: 4px; background: #ffffffa0; }
+.app-hello .hearts { position: absolute; right: 34px; bottom: 186px; } .app-hello .hearts svg { position: absolute; right: 0; bottom: 0; width: 42px; }
+
+.phone.app-music { background: linear-gradient(165deg, #a35bff, #4a18c9 75%); color: #fff; padding: 46px 22px 0; text-align: center; }
+.app-music header { font-size: 15px; font-weight: 500; opacity: .85; margin-bottom: 20px; }
+.app-music .cover { position: relative; width: 206px; height: 206px; margin: 0 auto 24px; border-radius: 50%; overflow: hidden; background: conic-gradient(from 40deg, #ffd400, #ff6b4a, #ff4fa3, #6f3bff, #38c8ff, #ffd400); box-shadow: 0 24px 44px -12px rgba(20,0,80,.7); }
+.app-music .cover i { position: absolute; border-radius: 50%; } .app-music .cover i:nth-child(1) { inset: 26px; background: #ffffff30; } .app-music .cover i:nth-child(2) { inset: 58px; background: #ffffff40; } .app-music .cover i:nth-child(3) { inset: 86px; background: #fff; }
+.app-music h3 { font-size: 26px; line-height: 1.2; } .app-music > small { font-size: 16px; opacity: .8; }
+.app-music .wave { display: flex; align-items: center; justify-content: space-between; height: 66px; margin: 16px 0 6px; } .app-music .wave i { width: 7px; border-radius: 7px; background: #fff; }
+.app-music .time { display: flex; justify-content: space-between; font-size: 13px; opacity: .8; }
+.app-music .keys { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 0; } .app-music .keys svg { width: 36px; } .app-music .keys b { width: 70px; height: 70px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+
+.phone.app-travel { background: #f3f5fb; }
+.app-travel .view { position: relative; height: 318px; background: linear-gradient(#5a7dff, #ffb48a 62%); } .app-travel .view svg { position: absolute; inset: 0; width: 262px; }
+.app-travel h3 { position: absolute; left: 20px; top: 46px; color: #fff; font-size: 31px; line-height: 1.05; }
+.app-travel .ticket { position: absolute; left: 14px; right: 14px; top: 262px; padding: 18px 16px; border-radius: 24px; background: #fff; box-shadow: 0 18px 34px -12px rgba(30,20,90,.35); }
+.app-travel .ticket header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 15px; border-bottom: 2px dashed #dfe3ee; } .app-travel .ticket b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; } .app-travel small { display: block; color: #777b88; font-weight: 400; letter-spacing: 0; }
+.app-travel header div { position: relative; width: 96px; } .app-travel header div svg { display: block; width: 100%; } .app-travel header i { position: absolute; left: -2px; top: 2px; width: 28px; }
+.app-travel footer { display: flex; justify-content: space-between; font-size: 13px; color: #777b88; } .app-travel footer b { color: #0b0b12; font-size: 19px !important; margin-top: 3px; }
+.app-travel .go { position: absolute; left: 14px; right: 14px; bottom: 26px; height: 54px; border-radius: 19px; background: #1557ff; color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 600; }
+
+.tablet.shopfront { height: 540px; display: flex; background: #f6f7fb; }
+.shopfront aside { width: 84px; padding: 20px 19px; background: #0b1030; display: flex; flex-direction: column; align-items: center; gap: 24px; } .shopfront aside .app-icon { width: 46px; height: 46px; margin-bottom: 8px; } .shopfront aside i { width: 24px; height: 24px; border-radius: 8px; background: #38437c; } .shopfront aside .on { background: #ffd400; }
+.shopfront main { flex: 1; padding: 24px 26px; } .shopfront header { display: flex; justify-content: space-between; align-items: center; } .shopfront h3 { font-size: 32px; } .shopfront header span { padding: 9px 17px; border-radius: 99px; background: #fff; font-size: 16px; font-weight: 500; }
+.shopfront .tiles { display: flex; gap: 14px; margin: 18px 0; } .shopfront .tiles div { flex: 1; padding: 15px 18px; border-radius: 22px; font-size: 16px; font-weight: 500; } .shopfront .tiles b { display: block; margin-top: 3px; font-size: 33px; font-weight: 600; letter-spacing: -.045em; }
+.shopfront .row { display: flex; gap: 14px; } .shopfront section { flex: 1.75; height: 268px; padding: 18px 20px; border-radius: 22px; background: #fff; } .shopfront section.best { flex: 1; } .shopfront h4 { font-size: 20px; margin-bottom: 8px; }
+.shopfront section > svg { width: 100%; overflow: visible; } .shopfront .week { display: flex; justify-content: space-between; margin-top: 8px; font-size: 14px; color: #777b88; }
+.shopfront .best div:not(.app-icon) { display: flex; align-items: center; gap: 11px; margin-top: 15px; font-size: 16px; font-weight: 500; white-space: nowrap; } .shopfront .best .app-icon { width: 46px; height: 46px; } .shopfront .best b { margin-left: auto; font-weight: 600; }
+
+.bar.dark { background: #0b1030; color: #aab6e8; }
+.fleet .map { position: relative; background: #111c47; } .fleet .map > svg { display: block; width: 100%; }
+.fleet .eta { position: absolute; right: 26px; top: 26px; width: 232px; padding: 17px 20px 20px; border-radius: 24px; background: #fff; font-size: 25px; letter-spacing: -.03em; } .fleet b, .school b { font-weight: 600; } .fleet small { display: block; font-size: 18px; color: #777b88; letter-spacing: 0; }
+.fleet u { display: block; height: 9px; margin-top: 12px; border-radius: 9px; background: #e8ebf4; overflow: hidden; } .fleet u i { display: block; height: 100%; border-radius: 9px; background: #ffd400; }
+.fleet .count { position: absolute; left: 100px; top: 26px; padding: 13px 22px 15px; border-radius: 24px; background: #1557ff; color: #fff; font-size: 44px; line-height: 1.1; letter-spacing: -.04em; } .fleet .count small { color: #d5e2ff; }
+
+.school .lesson { position: relative; margin: 20px 20px 0; height: 430px; border-radius: 26px; overflow: hidden; } .school .lesson img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; }
+.school .lesson span { position: absolute; left: 24px; top: 24px; padding: 9px 20px; border-radius: 99px; background: #ff3b4e; color: #fff; font-size: 24px; font-weight: 600; }
+.school .track { position: absolute; left: 26px; right: 26px; bottom: 26px; height: 12px; border-radius: 12px; background: #ffffff66; } .school .track i { display: block; height: 100%; border-radius: 12px; background: #ffd400; }
+.school h3 { margin: 22px 30px 4px; font-size: 44px; } .school p { display: flex; justify-content: space-between; margin: 0 30px 28px; font-size: 29px; color: #666b78; } .school p b { color: #10935e; }

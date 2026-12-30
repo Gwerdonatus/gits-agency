@@ -54,7 +54,7 @@ export const pages = (colors) => colors.map((color) => {
 // ---------- the cast ----------
 
 const WORK = "/public/projects/blueprints/";
-export const photo = (src, focus = "50% 50%") => ({ kind: "photo", html: `<img src="/public/${src}" style="object-position:${focus}">` });
+export const photo = (src, focus = "50% 50%") => ({ kind: "photo", html: `<img src="${src}" style="object-position:${focus}">` });
 export const site = (src, name) => ({ kind: "window", html: `<div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>${name}</span></div><img src="${src.includes("/") ? src : WORK + src}">` });
 export const tablet = (src) => ({ kind: "tablet", html: `<img src="${WORK}${src}">` });
 export const phone = (src, top = 0) => ({ kind: "phone", html: `<img src="${src.includes("/") ? src : WORK + src}" style="top:${top}px"><div class="island"></div>` });
@@ -63,11 +63,11 @@ export const bubble = (html, sent = false) => ({ kind: sent ? "bubble sent" : "b
 const TICK = '<svg width="58" height="58" viewBox="0 0 58 58"><circle cx="29" cy="29" r="29" fill="#0b0b12"/><path d="M18 30l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const done = (text, detail, color = "#ffd400") => ({ kind: "done", css: `background:${color}`, html: `${TICK}<div>${text}<small>${detail}</small></div>` });
 
-// People: the testimonial portraits. Add a photo here to use it in either film.
+// People: the testimonial portraits. The Platforms film has its own, in ./people.
 export const PEOPLE = {
-  smile: photo("people/sarah.webp", "50% 30%"),
-  scarf: photo("people/aisha.webp", "50% 25%"),
-  suit: photo("people/chinedu.webp", "50% 20%"),
+  smile: photo("/public/people/sarah.webp", "50% 30%"),
+  scarf: photo("/public/people/aisha.webp", "50% 25%"),
+  suit: photo("/public/people/chinedu.webp", "50% 20%"),
 };
 export const SHAPES = {
   yellow: shape("#ffd400", "50%"),
@@ -117,7 +117,7 @@ export async function film({ length, cast, titles, scenes, move }) {
     const el = add(`item ${kind}`, html, scene.page);
     el.style.cssText = css;
     // Frames are drawn at one natural size, then the whole object is scaled.
-    const natural = { window: 800, tablet: 800, phone: 280, "phone homes": 280 }[kind] ?? (h || kind === "photo" || kind === "shape" ? w : 0);
+    const natural = { window: 800, tablet: 800, phone: 280 }[kind.split(" ")[0]] ?? (h || kind === "photo" || kind === "shape" ? w : 0);
     if (natural) {
       el.style.width = `${natural}px`;
       if (h) el.style.height = `${(h * natural) / w}px`;
@@ -172,7 +172,7 @@ export async function film({ length, cast, titles, scenes, move }) {
     }
   };
 
-  await Promise.all([400, 500, 600].flatMap((w) => [document.fonts.load(`${w} 20px Inter`), document.fonts.load(`${w} 20px Inter`, "\u0131")]).concat([...document.images].map((img) => img.decode())));
+  await Promise.all([400, 500, 600].flatMap((w) => [document.fonts.load(`${w} 20px Inter`), document.fonts.load(`${w} 20px Inter`, "\u0131")]).concat([document.fonts.load("700 20px Inter")], [...document.images].map((img) => img.decode())));
   window.draw(0);
   window.seconds = length;
   window.ready = true;

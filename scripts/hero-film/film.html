@@ -7,10 +7,12 @@
   /scripts/hero-film/film.html#websites. Add -portrait for the phone cut and
   -play to watch it; render.mjs turns them into the videos.
 -->
+<link rel="stylesheet" href="apps.css">
 <style>
   @font-face { font-family: Inter; font-weight: 400; src: url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
   @font-face { font-family: Inter; font-weight: 500; src: url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
   @font-face { font-family: Inter; font-weight: 600; src: url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2); }
   * { box-sizing: border-box; margin: 0; }
   body { overflow: hidden; background: #fff; }
   #stage { position: relative; overflow: hidden; font-family: Inter; color: #0b0b12; }
@@ -53,15 +55,6 @@
   .done { display: flex; align-items: center; gap: 18px; border-radius: 30px; padding: 22px 30px 22px 24px; background: #ffd400; font-size: 27px; font-weight: 500; letter-spacing: -.02em; }
   .done small { display: block; font-size: 20px; font-weight: 400; color: #5c4d00; letter-spacing: 0; margin-top: 3px; }
   .done svg { flex: none; }
-
-  .homes h4 { margin: 16px 16px 9px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
-  .homes .hero { height: 330px; padding: 40px 16px 16px; display: flex; flex-direction: column; justify-content: space-between; background-size: cover; background-position: 50% 30%; color: #fff; font-size: 22px; font-weight: 600; letter-spacing: -.02em; box-shadow: 0 -120px 90px -50px rgba(6,18,38,.8) inset, 0 90px 60px -50px rgba(6,18,38,.55) inset; }
-  .homes small { display: block; font-size: 15px; font-weight: 500; opacity: .85; letter-spacing: 0; }
-  .homes .pair { display: flex; gap: 10px; padding: 0 16px; }
-  .homes .pair img { position: static; width: 0; flex: 1; height: 128px; object-fit: cover; border-radius: 14px; }
-  .homes nav { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: space-around; padding: 0 26px; }
-  .homes nav i { width: 20px; height: 20px; border-radius: 7px; background: #d9dce4; }
-  .homes nav i:first-child { background: #1557ff; }
 
   /* Automation */
   .veil, .crease { z-index: 2; }

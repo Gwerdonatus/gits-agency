@@ -21,7 +21,7 @@ const CUTS = ["websites", "automation"].flatMap((film) => [
   { name: `${film}-portrait`, hash: `#${film}-portrait`, width: 720, height: 1320, scale: "1080:1980", out: `public/hero/${film}-film-portrait.mp4`, crf: 23 },
 ]).filter((cut) => !process.argv[2] || cut.name === process.argv[2]);
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2" };
 const server = createServer(async (req, res) => {
   const path = join(ROOT, normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)));
   const found = path.startsWith(ROOT) && (await stat(path).catch(() => null))?.isFile();
