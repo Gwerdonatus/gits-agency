@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<!--
+  The film on the homepage "AI & Automation" slide: a laptop, a phone and a
+  tablet in a white studio, showing GITS work. Every frame is a pure function of
+  time, window.draw(seconds). Serve the repository root and open
+  /scripts/hero-film/film.html (add #portrait for the phone cut) to preview it;
+  render.mjs turns it into the videos.
+-->
+<style>
+  body { margin: 0; background: #fff; overflow: hidden; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/": "/node_modules/three/" } }
+</script>
+<script type="module" src="film.js"></script>

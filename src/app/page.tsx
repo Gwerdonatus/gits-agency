@@ -15,7 +15,6 @@
 
 import type { Metadata } from "next";
 
-import ShipmentWorkflow from "@/components/ShipmentWorkflow";
 import Hero from "@/components/Hero";
 import ServicesOverview from "@/components/ServicesOverview";
 import ProcessFlow from "@/components/ProcessFlow";
@@ -111,7 +110,6 @@ export default function Home() {
       />
 
       <Hero />
-      <ShipmentWorkflow />
       <ServicesOverview />
       <ProcessFlow />
       <BlueprintsMiniCaseStudies />

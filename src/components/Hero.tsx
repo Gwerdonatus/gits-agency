@@ -165,56 +165,6 @@ function SoftwareWidget() {
 
 function PlatformWidget() { return <div className="rounded-2xl bg-white/95 p-4 max-w-xs text-gray-900"><p className="text-xs uppercase tracking-wider">Website delivery</p><p className="mt-2 text-sm">Responsive layouts, a clear enquiry path and performance checks.</p></div>; }
 
-function AutomationWidget() {
-  const workflows = [
-    { name: "Lead scoring", tool: "OpenAI", status: "Live" },
-    { name: "Onboarding", tool: "Make", status: "Live" },
-    { name: "Reporting", tool: "Zapier", status: "Live" },
-    { name: "Support", tool: "n8n", status: "Live" },
-  ];
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease, delay: 0.2 }}
-      className="flex flex-col sm:flex-row gap-3"
-    >
-      <div
-        className="rounded-2xl bg-white/95 backdrop-blur-xl p-4 w-full sm:w-[220px]"
-        style={{ boxShadow: "0 18px 40px rgba(0,0,0,0.16)" }}
-      >
-        <div className="flex items-center gap-2 mb-3">
-          <div className="h-2 w-2 rounded-full bg-[#4A7C59]" />
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-gray-500">Workflows automated</span>
-        </div>
-        <div className="space-y-2">
-          {workflows.map((w) => (
-            <div key={w.name} className="flex items-center justify-between">
-              <div>
-                <p className="text-[11px] font-medium text-gray-800">{w.name}</p>
-                <p className="text-[9px] text-gray-400">via {w.tool}</p>
-              </div>
-              <span className="text-[9px] font-semibold text-[#4A7C59] bg-[#4A7C59]/10 px-2 py-0.5 rounded-full">
-                {w.status}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div
-        className="rounded-2xl bg-white/95 backdrop-blur-xl p-4 w-full sm:w-[140px] flex flex-col items-center justify-center"
-        style={{ boxShadow: "0 18px 40px rgba(0,0,0,0.16)" }}
-      >
-        <p className="text-[10px] uppercase tracking-wider font-semibold text-gray-500 mb-1">Human review</p>
-        <p className="text-3xl font-bold text-[#4A7C59]">Review</p>
-        <p className="text-[10px] text-gray-400">for uncertain cases</p>
-      </div>
-    </motion.div>
-  );
-}
-
 // ===================== DATA =====================
 
 interface CardData {
@@ -226,14 +176,19 @@ interface CardData {
   bgImageAlt?: string; // second image to crossfade with, for the software card
   bgGradient?: string;
   bgVideo?: string;
+  bgVideoPortrait?: string; // cut for phones, where the card is tall and narrow
+  dwellMs?: number; // time on screen before autoplay moves on, if not the default
+  stillAt?: number; // second of the video to hold for reduced motion
+  light?: boolean; // pale background, so the text on it is dark
   overlayGradient?: string;
-  widget: React.ReactNode;
+  widget?: React.ReactNode;
   href: string;
 }
 
 // Shared: renders both images stacked (both preloaded via `priority`) and
 // crossfades opacity between them — no remount, no flash, instant swap.
-function PanelVideo({ src, isActive }: { src: string; isActive: boolean }) {
+function PanelVideo({ card, isActive }: { card: CardData; isActive: boolean }) {
+  const { bgVideo, bgVideoPortrait, dwellMs, stillAt } = card;
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -241,7 +196,10 @@ function PanelVideo({ src, isActive }: { src: string; isActive: boolean }) {
     if (!video) return;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
+    // A film with its own dwell time tells a story, so it opens at the beginning.
+    if (isActive && dwellMs) video.currentTime = 0;
     const sync = () => {
+      if (reducedMotion.matches && stillAt !== undefined) video.currentTime = stillAt;
       if (isActive && visible && !document.hidden && !reducedMotion.matches) {
         void video.play().catch(() => { /* Autoplay may be blocked by power-saving settings. */ });
       } else {
@@ -261,12 +219,11 @@ function PanelVideo({ src, isActive }: { src: string; isActive: boolean }) {
       reducedMotion.removeEventListener("change", sync);
       video.pause();
     };
-  }, [isActive]);
+  }, [isActive, dwellMs, stillAt]);
 
   return (
     <video
       ref={ref}
-      src={src}
       muted
       loop
       playsInline
@@ -274,7 +231,12 @@ function PanelVideo({ src, isActive }: { src: string; isActive: boolean }) {
       aria-hidden="true"
       className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
       style={{ visibility: isActive ? "visible" : "hidden" }}
-    />
+    >
+      {bgVideoPortrait && (
+        <source src={bgVideoPortrait} type="video/mp4" media="(max-width: 767px), (orientation: portrait)" />
+      )}
+      <source src={bgVideo} type="video/mp4" />
+    </video>
   );
 }
 
@@ -292,7 +254,7 @@ function CrossfadeBackground({
   if (card.bgVideo) {
     return (
       <div className="absolute inset-0" style={{ background: card.bgGradient }}>
-        <PanelVideo src={card.bgVideo} isActive={isActive} />
+        <PanelVideo card={card} isActive={isActive} />
       </div>
     );
   }
@@ -328,6 +290,8 @@ function CrossfadeBackground({
   );
 }
 
+const DEFAULT_DWELL_MS = 4000;
+
 const cardsData: CardData[] = [
   {
     id: "software",
@@ -356,9 +320,13 @@ const cardsData: CardData[] = [
     label: "Automation",
     title: "AI & Automation",
     description: "Automate the work that slows your team down. We build smart systems that run 24/7 and scale infinitely.",
-    bgGradient: "linear-gradient(160deg, #4A7C59 0%, #2f5940 55%, #1C2A1E 100%)",
-    overlayGradient: "linear-gradient(to top, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.05) 50%, rgba(0,0,0,0) 80%)",
-    widget: <AutomationWidget />,
+    bgGradient: "linear-gradient(180deg, #F1F1F4 0%, #FAFAFB 50%, #E6E6EA 100%)",
+    // GITS work on a laptop, phone and tablet. Source and renderer: scripts/hero-film.
+    bgVideo: "/hero/product-film.mp4",
+    bgVideoPortrait: "/hero/product-film-portrait.mp4",
+    dwellMs: 10000, // the length of the film
+    stillAt: 7.9,
+    light: true,
     href: "/services/ai-business-automation",
   },
 ];
@@ -402,7 +370,7 @@ function DesktopCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="absolute inset-0 flex items-center justify-center text-white text-lg lg:text-xl font-medium tracking-wide"
+            className={`absolute inset-0 flex items-center justify-center text-lg lg:text-xl font-medium tracking-wide ${card.light ? "text-gray-900" : "text-white"}`}
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {card.label}
@@ -421,8 +389,8 @@ function DesktopCard({
             className="relative z-10 h-full flex flex-col justify-between p-6 lg:p-7"
           >
             <div>
-              <h3 className="text-2xl lg:text-3xl font-medium text-white">{card.title}</h3>
-              <p className="mt-2 max-w-[280px] text-[13px] text-white/85 leading-relaxed">
+              <h3 className={`text-2xl lg:text-3xl font-medium ${card.light ? "text-gray-900" : "text-white"}`}>{card.title}</h3>
+              <p className={`mt-2 max-w-[280px] text-[13px] leading-relaxed ${card.light ? "text-gray-600" : "text-white/85"}`}>
                 {card.description}
               </p>
             </div>
@@ -490,7 +458,7 @@ function MobileAccordionCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="absolute inset-0 flex items-center justify-center text-white text-sm font-medium tracking-wide"
+            className={`absolute inset-0 flex items-center justify-center text-sm font-medium tracking-wide ${card.light ? "text-gray-900" : "text-white"}`}
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {card.label}
@@ -509,37 +477,37 @@ function MobileAccordionCard({
             className="relative z-10 h-full flex flex-col justify-between p-5"
           >
             <div>
-              <span className="text-[10px] uppercase tracking-[0.15em] text-white/60 font-medium">
+              <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-500" : "text-white/60"}`}>
                 {card.label}
               </span>
-              <h3 className="text-xl font-medium text-white mt-1 leading-tight">
+              <h3 className={`text-xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900" : "text-white"}`}>
                 {card.title}
               </h3>
-              <p className="mt-2 text-[12px] text-white/80 leading-relaxed line-clamp-3">
+              <p className={`mt-2 text-[12px] leading-relaxed line-clamp-3 ${card.light ? "text-gray-600" : "text-white/80"}`}>
                 {card.description}
               </p>
             </div>
 
             <div className="space-y-3">
               {/* Stat pill */}
+              {card.id !== "automation" && (
               <div className="bg-white/15 backdrop-blur-2xl rounded-xl px-3 py-2.5 border border-white/10">
                 <p className="text-[9px] text-white/50 font-medium uppercase tracking-wider">
                   {card.id === "software" && "Delivery"}
                   {card.id === "platforms" && "Website"}
-                  {card.id === "automation" && "Exceptions"}
                 </p>
                 <p className="text-lg font-medium text-white leading-none mt-1">
                   {card.id === "software" && "Scoped"}
                   {card.id === "platforms" && "Responsive"}
-                  {card.id === "automation" && "1,240"}
                 </p>
               </div>
+              )}
 
               {/* Arrow */}
               <Link
                 href={card.href}
                 onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center justify-center h-9 w-9 rounded-full bg-white/20 text-white hover:bg-white hover:text-black transition"
+                className={`inline-flex items-center justify-center h-9 w-9 rounded-full transition ${card.light ? "bg-gray-900 text-white hover:bg-black" : "bg-white/20 text-white hover:bg-white hover:text-black"}`}
               >
                 <ArrowRightIcon className="w-3.5 h-3.5" />
               </Link>
@@ -572,34 +540,34 @@ function MobileCarouselCard({
       {/* Content */}
       <div className="relative z-10 h-full flex flex-col justify-between p-6">
         <div>
-          <span className="text-[10px] uppercase tracking-[0.15em] text-white/60 font-medium">
+          <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-500" : "text-white/60"}`}>
             {card.label}
           </span>
-          <h3 className="text-2xl font-medium text-white mt-1 leading-tight">
+          <h3 className={`text-2xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900" : "text-white"}`}>
             {card.title}
           </h3>
-          <p className="mt-3 text-[13px] text-white/80 leading-relaxed">
+          <p className={`mt-3 text-[13px] leading-relaxed ${card.light ? "text-gray-600" : "text-white/80"}`}>
             {card.description}
           </p>
         </div>
 
         <div className="space-y-4">
+          {card.id !== "automation" && (
           <div className="bg-white/15 backdrop-blur-2xl rounded-xl px-4 py-3 border border-white/10 inline-block">
             <p className="text-[9px] text-white/50 font-medium uppercase tracking-wider">
               {card.id === "software" && "Products shipped"}
               {card.id === "platforms" && "Performance gain"}
-              {card.id === "automation" && "Hours saved"}
             </p>
             <p className="text-xl font-medium text-white leading-none mt-1">
               {card.id === "software" && "Scoped"}
               {card.id === "platforms" && "Responsive"}
-              {card.id === "automation" && "1,240"}
             </p>
           </div>
+          )}
 
           <Link
             href={card.href}
-            className="inline-flex items-center gap-2 text-sm font-medium text-white/90 hover:text-white transition"
+            className={`inline-flex items-center gap-2 text-sm font-medium transition ${card.light ? "text-gray-900 hover:text-black" : "text-white/90 hover:text-white"}`}
           >
             Learn more
             <ArrowRightIcon className="w-3.5 h-3.5" />
@@ -615,7 +583,6 @@ function MobileCarouselCard({
 export default function Hero() {
   // ================= DESKTOP =================
   const [activeIndex, setActiveIndex] = useState(0);
-  const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Tracks how many times the software card has become active on desktop,
   // so the image can alternate between software-lead.webp and software-lead2.webp
@@ -629,30 +596,18 @@ export default function Hero() {
     prevActiveIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  const startAutoPlay = useCallback(() => {
-    if (autoPlayRef.current) clearInterval(autoPlayRef.current);
-    autoPlayRef.current = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % cardsData.length);
-    }, 4000);
-  }, []);
-
+  // Restarts whenever the card changes, including by click.
   useEffect(() => {
-    startAutoPlay();
-    return () => {
-      if (autoPlayRef.current) clearInterval(autoPlayRef.current);
-    };
-  }, [startAutoPlay]);
-
-  const handleCardClick = (index: number) => {
-    setActiveIndex(index);
-    startAutoPlay();
-  };
+    const timer = setTimeout(() => {
+      setActiveIndex((prev) => (prev + 1) % cardsData.length);
+    }, cardsData[activeIndex].dwellMs ?? DEFAULT_DWELL_MS);
+    return () => clearTimeout(timer);
+  }, [activeIndex]);
 
   // ================= MOBILE =================
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const [isCompact, setIsCompact] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const mobileAutoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Same alternating-image tracking, but for the mobile active index
   const [mobileSoftwareVisits, setMobileSoftwareVisits] = useState(0);
@@ -673,35 +628,21 @@ export default function Hero() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  const startMobileAutoPlay = useCallback(() => {
-    if (mobileAutoPlayRef.current) clearInterval(mobileAutoPlayRef.current);
-    mobileAutoPlayRef.current = setInterval(() => {
-      setMobileActiveIndex((prev) => {
-        const next = (prev + 1) % cardsData.length;
-        if (isCompact && scrollRef.current) {
-          const cardWidth = scrollRef.current.scrollWidth / cardsData.length;
-          scrollRef.current.scrollTo({ left: cardWidth * next, behavior: "smooth" });
-        }
-        return next;
-      });
-    }, 4000);
-  }, [isCompact]);
-
-  useEffect(() => {
-    startMobileAutoPlay();
-    return () => {
-      if (mobileAutoPlayRef.current) clearInterval(mobileAutoPlayRef.current);
-    };
-  }, [startMobileAutoPlay]);
-
-  const handleMobileCardClick = (index: number) => {
+  const goToMobileCard = useCallback((index: number) => {
     setMobileActiveIndex(index);
     if (isCompact && scrollRef.current) {
       const cardWidth = scrollRef.current.scrollWidth / cardsData.length;
       scrollRef.current.scrollTo({ left: cardWidth * index, behavior: "smooth" });
     }
-    startMobileAutoPlay();
-  };
+  }, [isCompact]);
+
+  useEffect(() => {
+    const timer = setTimeout(
+      () => goToMobileCard((mobileActiveIndex + 1) % cardsData.length),
+      cardsData[mobileActiveIndex].dwellMs ?? DEFAULT_DWELL_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [mobileActiveIndex, goToMobileCard]);
 
   // Both software images are preloaded (priority) and permanently mounted —
   // these just flip which one is visible via opacity crossfade.
@@ -770,7 +711,7 @@ export default function Hero() {
                   key={card.id}
                   card={card}
                   isActive={index === activeIndex}
-                  onClick={() => handleCardClick(index)}
+                  onClick={() => setActiveIndex(index)}
                   showAlt={card.id === "software" ? desktopShowAlt : false}
                 />
               ))}
@@ -859,7 +800,7 @@ export default function Hero() {
                 <div
                   key={card.id}
                   className="w-[85%] flex-shrink-0 snap-center"
-                  onClick={() => handleMobileCardClick(index)}
+                  onClick={() => goToMobileCard(index)}
                 >
                   <MobileCarouselCard
                     card={card}
@@ -877,7 +818,7 @@ export default function Hero() {
                   key={card.id}
                   card={card}
                   isActive={index === mobileActiveIndex}
-                  onClick={() => handleMobileCardClick(index)}
+                  onClick={() => goToMobileCard(index)}
                   showAlt={card.id === "software" ? mobileShowAlt : false}
                 />
               ))}
@@ -889,7 +830,7 @@ export default function Hero() {
             {cardsData.map((_, index) => (
               <button
                 key={index}
-                onClick={() => handleMobileCardClick(index)}
+                onClick={() => goToMobileCard(index)}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   index === mobileActiveIndex ? "w-6 bg-[#1a1a1a]" : "w-2 bg-gray-300"
                 }`}
