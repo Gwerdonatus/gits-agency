@@ -236,6 +236,37 @@ function MediaMosaic() {
   );
 }
 
+/** Aisha's own words, beside the whole picture so her shop can be seen. */
+function ShopTestimonial() {
+  return (
+    <motion.figure
+      variants={fadeUp}
+      className="overflow-hidden rounded-[28px] border border-black/8 bg-white md:col-span-2 md:grid md:grid-cols-[1.15fr_1fr]"
+      style={{ boxShadow: "0 22px 60px rgba(0,0,0,0.05), 0 2px 10px rgba(0,0,0,0.03)" }}
+    >
+      <Image
+        src="/people/aisha-shop.webp"
+        alt="Aisha at the counter of her pet shop"
+        width={1152}
+        height={864}
+        sizes="(min-width: 768px) 620px, 100vw"
+        quality={90}
+        className="block h-auto w-full"
+      />
+      <div className="flex flex-col p-6 sm:p-7 md:p-9">
+        <p className="text-xs uppercase tracking-widest text-gray-400">Website upgrade</p>
+        <blockquote className="mt-4 text-2xl font-medium leading-snug tracking-tight text-balance text-gray-900 md:text-3xl">
+          &ldquo;My website is easier to walk through now.&rdquo;
+        </blockquote>
+        <figcaption className="mt-7 border-t border-black/8 pt-4 md:mt-auto">
+          <p className="text-sm font-medium text-gray-900">Aisha</p>
+          <p className="mt-1 text-xs text-gray-500">Pet shop, Canada</p>
+        </figcaption>
+      </div>
+    </motion.figure>
+  );
+}
+
 function TestimonialCard({
   emoji,
   title,
@@ -682,16 +713,9 @@ export default function WhatWeBuildPage() {
             whileInView="visible"
             viewport={{ once: true, margin: "-120px" }}
             variants={fadeUp}
-            className="mt-8 grid gap-5 md:grid-cols-3"
+            className="mt-8 grid gap-5 md:grid-cols-2"
           >
-            <TestimonialCard
-              emoji="🐾"
-              title="Pet Website"
-              quote="Our site finally feels warm and trustworthy. The layout is clean, the pages load fast, and customers actually find what they need without asking questions. The little details made a big difference."
-              name="Aisha"
-              meta="Pet services · Website refresh"
-              avatarSrc="/people/aisha.webp"
-            />
+            <ShopTestimonial />
             <TestimonialCard
               emoji="🧩"
               title="Chrome Extension"
