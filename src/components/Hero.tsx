@@ -163,8 +163,6 @@ function SoftwareWidget() {
   );
 }
 
-function PlatformWidget() { return <div className="rounded-2xl bg-white/95 p-4 max-w-xs text-gray-900"><p className="text-xs uppercase tracking-wider">Website delivery</p><p className="mt-2 text-sm">Responsive layouts, a clear enquiry path and performance checks.</p></div>; }
-
 // ===================== DATA =====================
 
 interface CardData {
@@ -179,6 +177,7 @@ interface CardData {
   bgVideoPortrait?: string; // cut for phones, where the card is tall and narrow
   dwellMs?: number; // time on screen before autoplay moves on, if not the default
   stillAt?: number; // second of the video to hold for reduced motion
+  labelClass?: string; // text colour of the closed strip, when `light` does not suit it
   light?: boolean; // pale background, so the text on it is dark
   deepFrom?: number; // seconds of the video between which that text turns white
   deepUntil?: number;
@@ -242,7 +241,7 @@ function PanelVideo({ card, isActive }: { card: CardData; isActive: boolean }) {
       preload="metadata"
       aria-hidden="true"
       className="absolute inset-0 h-full w-full object-cover object-center pointer-events-none"
-      style={{ visibility: isActive ? "visible" : "hidden" }}
+      style={{ opacity: isActive ? 1 : 0, transition: "opacity 450ms ease" }}
     >
       {bgVideoPortrait && (
         <source src={bgVideoPortrait} type="video/mp4" media="(max-width: 767px), (orientation: portrait)" />
@@ -324,10 +323,15 @@ const cardsData: CardData[] = [
     label: "Platforms",
     title: "Web & Platforms",
     description: "High-performance sites that convert. We design for speed, SEO, and revenue — not just aesthetics.",
-    bgGradient: "linear-gradient(160deg, #334155 0%, #1e293b 60%, #0f172a 100%)",
-    bgVideo: "/hero/web-platforms.mp4",
-    overlayGradient: "linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.5) 100%)",
-    widget: <PlatformWidget />,
+    bgGradient: "linear-gradient(160deg, #FFE04D 0%, #FFD400 60%)", // the closed strip
+    // Websites, platforms and apps. Source and renderer: scripts/hero-film.
+    bgVideo: "/hero/websites-film.mp4",
+    bgVideoPortrait: "/hero/websites-film-portrait.mp4",
+    dwellMs: 14000, // the length of the film
+    stillAt: 12.5,
+    light: true,
+    deepFrom: 3.8, // the stretch where the page is blue
+    deepUntil: 6.9,
     href: "/services/websites-digital-experiences",
   },
   {
@@ -335,15 +339,16 @@ const cardsData: CardData[] = [
     label: "Automation",
     title: "AI & Automation",
     description: "Automate the work that slows your team down. We build smart systems that run 24/7 and scale infinitely.",
-    bgGradient: "linear-gradient(20deg, #E3EDFF 0%, #FFFFFF 45%, #E3EDFF 100%)",
-    // Websites, apps and automation. Source and renderer: scripts/hero-film.
-    bgVideo: "/hero/product-film.mp4",
-    bgVideoPortrait: "/hero/product-film-portrait.mp4",
-    dwellMs: 14000, // the length of the film
-    stillAt: 12.5,
+    bgGradient: "linear-gradient(160deg, #3F78FF 0%, #1557FF 60%)",
+    labelClass: "text-white",
+    // One enquiry handled end to end. Source and renderer: scripts/hero-film.
+    bgVideo: "/hero/automation-film.mp4",
+    bgVideoPortrait: "/hero/automation-film-portrait.mp4",
+    dwellMs: 16200, // the length of the film
+    stillAt: 14.9,
     light: true,
-    deepFrom: 3.8, // the stretch where the page is blue
-    deepUntil: 6.9,
+    deepFrom: 1.8, // the stretch where the page is blue
+    deepUntil: 4.15,
     href: "/services/ai-business-automation",
   },
 ];
@@ -387,7 +392,7 @@ function DesktopCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className={`absolute inset-0 flex items-center justify-center text-lg lg:text-xl font-medium tracking-wide ${card.light ? "text-gray-900" : "text-white"}`}
+            className={`absolute inset-0 flex items-center justify-center text-lg lg:text-xl font-medium tracking-wide ${card.labelClass ?? (card.light ? "text-gray-900" : "text-white")}`}
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {card.label}
@@ -475,7 +480,7 @@ function MobileAccordionCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className={`absolute inset-0 flex items-center justify-center text-sm font-medium tracking-wide ${card.light ? "text-gray-900" : "text-white"}`}
+            className={`absolute inset-0 flex items-center justify-center text-sm font-medium tracking-wide ${card.labelClass ?? (card.light ? "text-gray-900" : "text-white")}`}
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
             {card.label}
@@ -500,22 +505,20 @@ function MobileAccordionCard({
               <h3 className={`text-xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900 transition-colors duration-300 group-data-[tone=deep]/panel:text-white" : "text-white"}`}>
                 {card.title}
               </h3>
-              <p className={`mt-2 text-[12px] leading-relaxed line-clamp-3 ${card.light ? "text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/80"}`}>
+              <p className={`mt-2 text-[12px] leading-relaxed ${card.light ? "line-clamp-2 text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "line-clamp-3 text-white/80"}`}>
                 {card.description}
               </p>
             </div>
 
             <div className="space-y-3">
               {/* Stat pill */}
-              {card.id !== "automation" && (
+              {!card.light && (
               <div className="bg-white/15 backdrop-blur-2xl rounded-xl px-3 py-2.5 border border-white/10">
                 <p className="text-[9px] text-white/50 font-medium uppercase tracking-wider">
                   {card.id === "software" && "Delivery"}
-                  {card.id === "platforms" && "Website"}
                 </p>
                 <p className="text-lg font-medium text-white leading-none mt-1">
                   {card.id === "software" && "Scoped"}
-                  {card.id === "platforms" && "Responsive"}
                 </p>
               </div>
               )}
@@ -563,30 +566,28 @@ function MobileCarouselCard({
           <h3 className={`text-2xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900 transition-colors duration-300 group-data-[tone=deep]/panel:text-white" : "text-white"}`}>
             {card.title}
           </h3>
-          <p className={`mt-3 text-[13px] leading-relaxed ${card.light ? "text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/80"}`}>
+          <p className={`mt-3 text-[13px] leading-relaxed ${card.light ? "line-clamp-2 text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/80"}`}>
             {card.description}
           </p>
         </div>
 
         <div className="space-y-4">
-          {card.id !== "automation" && (
+          {!card.light && (
           <div className="bg-white/15 backdrop-blur-2xl rounded-xl px-4 py-3 border border-white/10 inline-block">
             <p className="text-[9px] text-white/50 font-medium uppercase tracking-wider">
               {card.id === "software" && "Products shipped"}
-              {card.id === "platforms" && "Performance gain"}
             </p>
             <p className="text-xl font-medium text-white leading-none mt-1">
               {card.id === "software" && "Scoped"}
-              {card.id === "platforms" && "Responsive"}
             </p>
           </div>
           )}
 
           <Link
             href={card.href}
-            className={`inline-flex items-center gap-2 text-sm font-medium transition ${card.light ? "text-gray-900 hover:text-black" : "text-white/90 hover:text-white"}`}
+            className={`inline-flex items-center gap-2 text-sm font-medium transition ${card.light ? "-mb-3 -ml-2 h-9 w-9 justify-center rounded-full bg-gray-900 text-white hover:bg-black" : "text-white/90 hover:text-white"}`}
           >
-            Learn more
+            <span className={card.light ? "sr-only" : undefined}>Learn more</span>
             <ArrowRightIcon className="w-3.5 h-3.5" />
           </Link>
         </div>
