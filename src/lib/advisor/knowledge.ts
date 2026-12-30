@@ -291,12 +291,13 @@ export const COMPANY_FACTS = `GITS (Gwer Intelligent Tech Solutions) builds webs
 
 export const PROCESS_FACTS = `
 HOW A GITS PROJECT RUNS — five steps, from the process section of the site:
-1. Discovery — agree on goals, scope and a realistic plan. Implementation terms
-   follow the scoped proposal.
-2. Strategy — choose a structure that can grow with the business.
-3. Design and build — progress is shown often, with feedback as it goes.
-4. Launch — test it, go live and watch it closely.
-5. Support — keep improving it as needs change.
+1. Discovery — clarify goals, users, constraints and success metrics; define
+   scope and a realistic plan. Implementation terms follow the scoped proposal.
+2. Strategy & Architecture — map flows, data and integrations; choose the stack.
+3. Design & Build — design the interfaces, ship in iterations with constant
+   feedback and quality checks.
+4. Launch — deploy, monitor and validate in production.
+5. Scale & Support — optimise, expand features, support long-term growth.
 
 Also true and worth saying when asked: scope and a written estimate come before
 any commitment, so there are no surprises.
