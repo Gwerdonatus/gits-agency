@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion, useInView } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useState, useRef } from "react";
+import FooterHands from "@/components/footer-hands/FooterHands";
 
 const spring = [0.22, 0.61, 0.36, 1] as const;
 
@@ -229,9 +230,6 @@ function NewsletterSignup() {
 
 export default function Footer() {
   const year = new Date().getFullYear();
-  const reducedMotion = useReducedMotion();
-  const handsRef = useRef<HTMLDivElement>(null);
-  const handsVisible = useInView(handsRef, { amount: 0.5 });
 
   return (
     <footer
@@ -442,7 +440,7 @@ export default function Footer() {
               className="text-[11px] font-light text-white/65 tracking-[0.02em]"
               style={{ fontFamily: "DM Sans, sans-serif" }}
             >
-               · Remote-first · Available worldwide
+              Remote-first · Available worldwide
             </p>
           </div>
           <nav className="flex gap-6" aria-label="Legal">
@@ -460,42 +458,8 @@ export default function Footer() {
         </motion.div>
       </div>
 
-      {/* ── Full-bleed cinematic image ── */}
-      <div
-        ref={handsRef}
-        className="relative w-full"
-        style={{ aspectRatio: "16 / 7" }}
-        aria-hidden="true"
-      >
-        {[-1, 1].map((side) => (
-          <motion.div
-            key={side}
-            className="absolute inset-0 pointer-events-none"
-            style={{ clipPath: side === -1 ? "inset(0 50% 0 0)" : "inset(0 0 0 50%)", mixBlendMode: "screen" }}
-            initial={reducedMotion ? false : { x: 0, y: 0, scale: 1 }}
-            animate={handsVisible || reducedMotion ? { x: side === -1 ? "5.5%" : "-9.3%", y: `${side * 1.6}%`, scale: 1.2 } : { x: 0, y: 0, scale: 1 }}
-            transition={{ duration: reducedMotion ? 0 : 1.8, ease: spring }}
-          >
-            <Image
-              src="/footer-hands.webp"
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover object-center select-none"
-            />
-          </motion.div>
-        ))}
-        {/* Top fade blends from the footer&apos;s black */}
-        <div
-          className="absolute inset-x-0 top-0 h-20 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, #000000 0%, transparent 100%)" }}
-        />
-        {/* Bottom vignette so image doesn&apos;t cut too harshly */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-12 pointer-events-none"
-          style={{ background: "linear-gradient(to top, rgba(0,0,0,0.55) 0%, transparent 100%)" }}
-        />
-      </div>
+      {/* ── Hands that meet as the page ends ── */}
+      <FooterHands />
 
     </footer>
   );
