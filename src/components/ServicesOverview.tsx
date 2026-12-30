@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./ServicesOverview.module.css";
 
@@ -23,13 +22,21 @@ const SERVICES = [
 export default function ServicesOverview() {
   return (
     <section className={styles.section} aria-labelledby="services-heading">
-      <div className={styles.photo}>
-        <Image
-          src="/about/manifesto-studio.webp"
-          alt="Two colleagues reviewing work together on a laptop"
-          fill
-          sizes="(max-width: 899px) 100vw, 560px"
-        />
+      <div className={styles.art}>
+        <picture>
+          <source
+            media="(max-width: 899px)"
+            srcSet="/services/layered-sphere-wide.webp"
+          />
+          <img
+            src="/services/layered-sphere.webp"
+            alt="Sculpture of a sphere built from thin layers, flowing in waves from deep blue to white"
+            width={1200}
+            height={1330}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
       </div>
       <div className={styles.body}>
         <h2 id="services-heading">Technology solutions built for growth</h2>
