@@ -11,7 +11,7 @@
   gap: 24px 64px;
 }
 .head h2 {
-  font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  font-size: clamp(2.125rem, 4vw, 3.25rem);
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 1.04;
@@ -19,6 +19,7 @@
 }
 .head p {
   max-width: 25.5rem;
+  text-wrap: pretty;
   color: #4d5262;
   font-size: 1.0625rem;
   line-height: 1.5;
@@ -50,7 +51,7 @@
   display: block;
   height: 464px;
   overflow: hidden;
-  border-radius: 32px;
+  border-radius: 24px;
   isolation: isolate;
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -61,15 +62,12 @@
 .card:active {
   transform: scale(0.985);
 }
-.blue {
-  background: radial-gradient(110% 90% at 10% 0, #3f78ff, #1557ff 62%);
+.light {
+  background: linear-gradient(170deg, #f5f7fa, #e8edf4);
+}
+.dark {
+  background: linear-gradient(160deg, #24324c 0%, #162136 60%, #0f172a 100%);
   color: #fff;
-}
-.pink {
-  background: radial-gradient(110% 90% at 10% 0, #ffb8dc, #ff94c9 62%);
-}
-.yellow {
-  background: radial-gradient(110% 90% at 10% 0, #ffe35c, #ffd400 62%);
 }
 .words {
   position: absolute;
@@ -85,10 +83,15 @@
   text-wrap: balance;
 }
 .who {
+  color: #566074;
+  text-wrap: pretty;
   display: block;
   margin-top: 10px;
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+.dark .who {
+  color: #b6c1d4;
 }
 .open {
   position: absolute;
@@ -104,6 +107,10 @@
   color: #fff;
   font-size: 0.9375rem;
   font-weight: 500;
+}
+.dark .open {
+  background: #fff;
+  color: #0b0b12;
 }
 .open svg {
   width: 18px;
@@ -133,7 +140,7 @@
   width: 2.2em;
 }
 .tick circle {
-  fill: #12a150;
+  fill: #1d4ed8;
 }
 .tick path {
   fill: none;
@@ -150,15 +157,16 @@
   width: 27em;
   overflow: hidden;
   border-radius: 0.8em;
-  background: #f1f3f6;
+  background: #fbfcfd;
+  box-shadow: 0 0.6em 2em rgb(15 23 42 / 0.1);
   color: #6b7080;
   transform: rotate(-7deg);
 }
 .sheet > b {
   display: block;
   padding: 0.6em 0.9em;
-  background: #dfe5e1;
-  color: #3e5a49;
+  background: #dbe1ea;
+  color: #465166;
   font-size: 1.15em;
 }
 .sheet > div {
@@ -174,8 +182,8 @@
   font-style: normal;
 }
 .sheet .broken {
-  background: #ffdcd6;
-  color: #b3261e;
+  background: #f7e6e4;
+  color: #a3352c;
 }
 .app {
   top: 3em;
@@ -185,7 +193,7 @@
   border-radius: 2em;
   background: #fff;
   color: #0b0b12;
-  box-shadow: 0 2.4em 5em rgb(4 16 72 / 0.38);
+  box-shadow: 0 2.4em 5em rgb(15 23 42 / 0.18);
 }
 .app header,
 .app p {
@@ -203,8 +211,8 @@
 .app header span {
   padding: 0.35em 0.8em;
   border-radius: 9em;
-  background: #dcf6e6;
-  color: #0b6b36;
+  background: #e6ecf6;
+  color: #2a4a86;
   font-size: 1.15em;
 }
 .app p {
@@ -226,7 +234,7 @@
   display: block;
   height: 100%;
   border-radius: 9em;
-  background: #1557ff;
+  background: #1d4ed8;
   transform-origin: left;
 }
 .app p b {
@@ -240,7 +248,7 @@
   margin-top: 0.6em;
   padding: 0.75em 0.8em;
   border-radius: 0.9em;
-  background: #fff3bf;
+  background: #eef2f8;
   font-size: 1.25em;
 }
 .app footer .tick {
@@ -255,7 +263,7 @@
   overflow: hidden;
   border-radius: 1.4em;
   background: #fff;
-  box-shadow: 0 2.4em 5em rgb(116 14 72 / 0.34);
+  box-shadow: 0 2.4em 5em rgb(0 0 0 / 0.4);
 }
 .bar {
   display: flex;
@@ -266,13 +274,7 @@
   width: 0.9em;
   height: 0.9em;
   border-radius: 50%;
-  background: #ff5f57;
-}
-.bar i:nth-child(2) {
-  background: #febc2e;
-}
-.bar i:nth-child(3) {
-  background: #28c840;
+  background: #cbd3df;
 }
 .site > svg {
   display: block;
@@ -300,7 +302,7 @@
   padding: 0.65em 1.1em;
   border-radius: 9em;
   background: #fff;
-  color: #23307a;
+  color: #0e1a33;
   font-size: 1.15em;
   font-style: normal;
 }
@@ -314,7 +316,7 @@
 }
 .chat time {
   align-self: center;
-  color: #5b4a00;
+  color: #566074;
   font-size: 1.2em;
 }
 .chat p {
@@ -331,7 +333,7 @@
 .chat .reply {
   align-self: flex-end;
   border-radius: 1.3em 1.3em 0.35em;
-  background: #1557ff;
+  background: #1d4ed8;
   color: #fff;
   transform-origin: right bottom;
 }
@@ -345,7 +347,7 @@
   padding: 1.1em 1.6em 1.1em 1.2em;
   border-radius: 1.8em;
   background: #fff;
-  box-shadow: 0 1.6em 3.6em rgb(110 84 0 / 0.32);
+  box-shadow: 0 1.6em 3.6em rgb(15 23 42 / 0.16);
 }
 .booked span {
   color: #4d5262;
@@ -482,7 +484,7 @@
   }
   .card {
     height: 432px;
-    border-radius: 28px;
+    border-radius: 22px;
     scroll-snap-align: start;
   }
   .words {
