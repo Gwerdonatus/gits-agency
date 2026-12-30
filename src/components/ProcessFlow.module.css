@@ -1,0 +1,164 @@
+.section {
+  padding: 96px max(24px, calc((100% - 1280px) / 2)) 104px;
+  overflow-x: clip;
+  scroll-margin-top: 64px;
+  background: #f4f6fa;
+  color: #0b0b12;
+  font-family: Inter, Arial, sans-serif;
+}
+.section h2 {
+  max-width: 15em;
+  font-size: clamp(2.125rem, 3.9vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.intro {
+  margin-top: 18px;
+  color: #565c69;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.steps {
+  --pace: 0.5s;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin-top: 72px;
+}
+.steps li {
+  position: relative;
+  padding-right: 32px;
+}
+.number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 40px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+  /* A ring of background keeps the line from touching the number. */
+  box-shadow: 0 0 0 8px #f4f6fa;
+}
+.steps h3 {
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.steps p {
+  margin-top: 8px;
+  color: #565c69;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The line starts at the first number and runs on past the last. */
+.steps .wave {
+  position: absolute;
+  top: -8px;
+  left: 22px;
+  width: 100%;
+  height: 60px;
+  padding: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, #000 86%, transparent 98%);
+}
+.wave svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #cdd4e2;
+  stroke-width: 3;
+}
+.wave path {
+  vector-effect: non-scaling-stroke;
+}
+.wave svg:last-child {
+  stroke: #1d4ed8;
+  clip-path: inset(-4px 0);
+}
+
+.steps[data-line="waiting"] .number {
+  background: #fff;
+  color: #565c69;
+}
+.steps[data-line="waiting"] .wave svg:last-child {
+  clip-path: inset(-4px 100% -4px 0);
+}
+.steps[data-line="drawing"] .number {
+  transition:
+    background 0.35s,
+    color 0.35s;
+  transition-delay: calc(var(--step) * var(--pace));
+}
+.steps[data-line="drawing"] .wave svg:last-child {
+  transition: clip-path calc(5 * var(--pace)) linear;
+}
+
+/* Narrow screens: the same steps, read downwards. */
+@media (max-width: 999px) {
+  .section {
+    padding-block: 64px 56px;
+  }
+  .steps {
+    display: block;
+    margin-top: 40px;
+  }
+  .steps li {
+    padding: 0 0 36px 64px;
+  }
+  .steps li:nth-child(5) {
+    padding-bottom: 28px;
+  }
+  .steps .wave {
+    display: none;
+  }
+  .number {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    box-shadow: 0 0 0 6px #f4f6fa;
+  }
+  .steps h3 {
+    padding-top: 6px;
+  }
+  .steps li::before,
+  .steps li::after {
+    content: "";
+    position: absolute;
+    top: 20px;
+    bottom: -20px;
+    left: 18.5px;
+    width: 3px;
+    background: #cdd4e2;
+  }
+  .steps li::after {
+    background: #1d4ed8;
+    transform-origin: top;
+  }
+  .steps li:nth-child(5)::before,
+  .steps li:nth-child(5)::after {
+    bottom: 0;
+    mask-image: linear-gradient(#000 40%, transparent);
+  }
+  .steps[data-line="waiting"] li::after {
+    transform: scaleY(0);
+  }
+  .steps[data-line="drawing"] li::after {
+    transition: transform var(--pace) linear calc(var(--step) * var(--pace));
+  }
+}
