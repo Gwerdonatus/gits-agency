@@ -1,0 +1,61 @@
+/* The made-up websites in sites.js: 800 x 521 wide, 440 x 740 tall. */
+@font-face { font-family: Instrument; src: url(fonts/instrument-serif-latin-400-normal.woff2); }
+@font-face { font-family: Instrument; font-style: italic; src: url(fonts/instrument-serif-latin-400-italic.woff2); }
+@font-face { font-family: Syne; font-weight: 700; src: url(fonts/syne-latin-700-normal.woff2); }
+@font-face { font-family: Syne; font-weight: 800; src: url(fonts/syne-latin-800-normal.woff2); }
+@font-face { font-family: Fraunces; font-weight: 600; src: url(fonts/fraunces-latin-600-normal.woff2); }
+.site .bar { background: #fff; }
+.web { position: absolute; inset: 38px 0 0; overflow: hidden; }
+.web > * { position: absolute; }
+.web nav { left: 30px; right: 30px; top: 22px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; }
+.web nav b { font-size: 24px; line-height: 1; } .web nav span { display: flex; gap: 26px; } .web em { font-style: normal; }
+.web nav em, .web u { padding: 10px 20px; border-radius: 99px; text-decoration: none; font-weight: 600; font-size: 15px; white-space: nowrap; }
+.web h1 { font-weight: 400; } .web .say { font-size: 17px; line-height: 1.45; } .web img { display: block; object-fit: cover; }
+.tall .web nav { left: 24px; right: 24px; } .tall .web nav span { display: none; }
+
+.dune .web { background: linear-gradient(#6a5bc4, #f08f8b 42%, #ffc98e 66%); color: #fff; }
+.dune .scene { inset: 0; width: 100%; height: 100%; }
+.dune nav b, .dune h1 { font-family: Instrument; font-weight: 400; } .dune nav b { font-size: 32px; } .dune nav em { background: #ffffff2e; }
+.dune h1 { left: 0; right: 0; top: 82px; text-align: center; font-size: 96px; line-height: .9; letter-spacing: -.03em; }
+.dune .search { left: 86px; right: 86px; bottom: 26px; display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 12px 30px; border-radius: 99px; background: #fff; color: #87737c; font-size: 13px; } .dune .search b { display: block; color: #2b1220; font-size: 18px; font-weight: 600; } .dune u { background: #d8694f; color: #fff; padding: 17px 26px; }
+.tall.dune h1 { top: 104px; font-size: 92px; } .tall.dune .search { left: 20px; right: 20px; bottom: 22px; flex-wrap: wrap; border-radius: 30px; padding: 20px 22px; gap: 16px 0; } .tall.dune .search u { width: 100%; text-align: center; font-size: 18px; }
+
+.aura .web { background: radial-gradient(90% 100% at 50% 110%, #3a1a78, #0a0716 68%); color: #fff; }
+.aura nav b { font-family: Syne; font-weight: 700; } .aura nav em { background: #ffffff1f; }
+.aura strong { left: 0; right: 0; top: 46px; text-align: center; font: 800 210px/1.1 Syne; letter-spacing: -.06em; background: linear-gradient(#fff, #b79bff 75%, #6b3dff); color: transparent; -webkit-background-clip: text; background-clip: text; }
+.aura .ball, .aura .ring, .aura .glow { left: 50%; top: 290px; width: 224px; height: 224px; margin: -112px; border-radius: 50%; }
+.aura .glow { width: 520px; height: 520px; margin: -260px; background: radial-gradient(#ff5fa8b0, #8a4bff66 40%, #8a4bff00 68%); }
+.aura .ring { border: 2px solid #ffc6ec; }
+.aura .ball { overflow: hidden; background: #ff9ad0; box-shadow: 0 30px 60px #0009; } .aura .ball i { position: absolute; inset: -18%; border-radius: 50%; background: conic-gradient(#ff7a45, #ffd86b, #ff5fa8, #7a4bff, #38c8ff, #7a4bff, #ff5fa8, #ff7a45); filter: blur(16px); }
+.aura .ball s { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #fffffff0, #fff0 34%), radial-gradient(circle at 50% 50%, #fff0 52%, #1a064a90 100%), radial-gradient(#ffffff70 1.1px, #fff0 1.7px) 0 0 / 9px 9px; }
+.aura .say { left: 30px; bottom: 28px; } .aura .buy { right: 30px; bottom: 28px; display: flex; align-items: center; gap: 16px; font-size: 25px; } .aura .buy b { font-weight: 600; } .aura u { background: #fff; color: #0a0716; padding: 14px 24px; }
+.aura .dots { left: 0; right: 0; bottom: 38px; display: flex; justify-content: center; gap: 11px; } .aura .dots i { width: 18px; height: 18px; border-radius: 50%; background: #ff5fa8; } .aura .dots i:nth-child(1) { outline: 2px solid #fff; outline-offset: 3px; } .aura .dots i:nth-child(2) { background: #7a4bff; } .aura .dots i:nth-child(3) { background: #ffd86b; } .aura .dots i:nth-child(4) { background: #38c8ff; }
+.tall.aura strong { top: 112px; font-size: 113px; } .tall.aura .ball, .tall.aura .ring, .tall.aura .glow { top: 338px; } .tall.aura .say { left: 0; right: 0; bottom: 134px; text-align: center; font-size: 22px; } .tall.aura .dots { display: none; } .tall.aura .buy { left: 24px; right: 24px; bottom: 30px; justify-content: space-between; font-size: 32px; } .tall.aura u { padding: 18px 40px; font-size: 19px; }
+
+.indigo .web { background: #ece8de; color: #10142e; }
+.indigo nav { z-index: 3; } .indigo nav b { font-family: Syne; font-weight: 800; } .indigo nav em { background: #10142e; color: #fff; }
+.indigo strong { left: -10px; right: -10px; top: 82px; text-align: center; font: 800 140px/1.25 Syne; letter-spacing: -.055em; color: #2440ff; }
+.indigo .one { left: 264px; top: 88px; width: 282px; height: 366px; border-radius: 18px; } .indigo .two { left: 54px; top: 236px; width: 158px; height: 196px; border-radius: 14px; border: 7px solid #fff; box-shadow: 0 18px 34px -10px #10142e66; }
+.indigo .tag { right: 38px; top: 262px; width: 184px; padding: 16px 18px; border-radius: 20px; background: #fff; font-size: 24px; font-weight: 500; box-shadow: 0 18px 34px -12px #10142e4d; } .indigo .tag b { display: block; font-size: 16px; font-weight: 500; color: #6a6e86; } .indigo .tag u { float: right; margin-top: -3px; padding: 8px 17px; background: #2440ff; color: #fff; }
+.indigo .say { right: 38px; top: 380px; width: 184px; font-size: 15px; } .indigo .tape { left: 0; right: 0; bottom: 0; height: 42px; background: #ffd400; overflow: hidden; font: 700 17px/42px Syne; } .indigo .tape span { position: absolute; white-space: nowrap; }
+.tall.indigo strong { top: 84px; font-size: 76px; } .tall.indigo .one { left: 80px; top: 158px; width: 322px; height: 420px; } .tall.indigo .two { left: 22px; top: 430px; width: 152px; height: 186px; } .tall.indigo .tag { right: 22px; top: 536px; } .tall.indigo .say { display: none; }
+
+.kora .web { background: #0f3a2e; color: #fbeed3; }
+.kora nav b, .kora h1 { font-family: Fraunces; font-weight: 600; } .kora nav b { font-size: 29px; } .kora nav em { background: #fbeed3; color: #0f3a2e; }
+.kora h1 { left: 34px; top: 122px; font-size: 62px; line-height: 1.02; letter-spacing: -.035em; } .kora .say { left: 36px; top: 268px; width: 250px; } .kora .web > u { left: 36px; top: 344px; padding: 17px 28px; background: #ff9d3c; color: #2a1405; font-size: 17px; }
+.kora .cup { right: -96px; top: 56px; width: 452px; filter: drop-shadow(0 34px 34px #03150fb0); } .kora figure { margin: 0; left: 352px; bottom: 22px; width: 150px; height: 178px; padding: 8px 8px 0; background: #fffaf0; border-radius: 14px; box-shadow: 0 20px 36px -8px #000a; } .kora figure img { width: 134px; height: 162px; border-radius: 9px; object-position: 50% 30%; }
+.kora .bean { width: 42px; } .kora .bean:nth-of-type(2) { left: 402px; top: 74px; } .kora .bean:nth-of-type(3) { left: 300px; top: 396px; width: 32px; } .kora .bean:nth-of-type(4) { left: 530px; top: 420px; } .kora .bean:nth-of-type(5) { left: 742px; top: 88px; width: 34px; } .kora .bean:nth-of-type(6) { left: 236px; top: 434px; width: 26px; }
+.tall.kora h1 { left: 26px; top: 96px; font-size: 56px; } .tall.kora .say { left: 28px; top: 224px; width: 300px; font-size: 19px; } .tall.kora .web > u { left: 24px; right: 24px; top: auto; bottom: 26px; text-align: center; font-size: 20px; } .tall.kora .cup { right: -110px; top: 262px; width: 420px; } .tall.kora figure { left: 26px; bottom: 116px; width: 178px; height: 212px; } .tall.kora figure img { width: 162px; height: 196px; }
+.tall.kora .bean:nth-of-type(2) { left: 60px; top: 330px; } .tall.kora .bean:nth-of-type(3) { left: 230px; top: 590px; } .tall.kora .bean:nth-of-type(4) { left: 340px; top: 612px; } .tall.kora .bean:nth-of-type(5) { left: 380px; top: 226px; } .tall.kora .bean:nth-of-type(6) { left: 130px; top: 300px; }
+
+.neroli .web { background: linear-gradient(120deg, #fdeee6, #f9d3c4); color: #4a1f1a; }
+.neroli nav b, .neroli h1 { font-family: Instrument; font-weight: 400; } .neroli nav b { font-size: 31px; } .neroli nav em { background: #4a1f1a; color: #fff; }
+.neroli h1 { left: 34px; top: 104px; font-size: 100px; line-height: .88; letter-spacing: -.035em; } .neroli h1 i { color: #e2562f; } .neroli .say { left: 38px; top: 300px; } .neroli .web > u { left: 36px; top: 372px; padding: 16px 28px; background: #e2562f; color: #fff; font-size: 17px; }
+.neroli .stars { left: 214px; top: 380px; color: #e2562f; font-size: 17px; letter-spacing: 2px; } .neroli .stars small { display: block; color: #8d5a50; font-size: 13px; letter-spacing: 0; }
+.neroli .arch { right: 66px; bottom: 0; width: 304px; height: 396px; border-radius: 152px 152px 0 0; background: linear-gradient(#ff9d6e, #ffc7a0); }
+.neroli .bottle { right: 128px; bottom: 34px; width: 180px; height: 292px; transform-origin: 50% 90%; } .neroli .bottle i { position: absolute; left: 62px; top: 0; width: 56px; height: 66px; border-radius: 9px 9px 3px 3px; background: linear-gradient(90deg, #a8752a, #ffe3a0 32%, #d6a04a 60%, #8f5f1c); }
+.neroli .bottle b { position: absolute; inset: 62px 0 0; border-radius: 30px 30px 24px 24px; background: linear-gradient(90deg, #ffffffa0, #fff0 14% 84%, #ffffff80), linear-gradient(#ffffffb0 0 17%, #ffb648e0 17.5%, #f08a2ef0); box-shadow: 0 0 0 3px #ffffffa8 inset, 0 34px 40px -14px #7a2c1299; display: grid; place-content: center; text-align: center; font: 400 45px/1 Instrument; color: #5a2210; } .neroli .bottle small { display: block; margin-top: 7px; font: 500 12px Inter; }
+.neroli .bottle s { position: absolute; left: 20px; top: 84px; width: 13px; height: 160px; border-radius: 9px; background: #ffffffb0; }
+.neroli .leaf { width: 104px; } .neroli .leaf:nth-of-type(1) { right: 288px; top: 128px; } .neroli .leaf:nth-of-type(2) { right: 40px; top: 210px; } .neroli .leaf:nth-of-type(3) { right: 330px; bottom: 8px; width: 78px; }
+.neroli .slice { width: 116px; right: 282px; bottom: 26px; filter: drop-shadow(0 14px 14px #7a2c1255); } .neroli .slice:nth-of-type(5) { width: 84px; right: 54px; bottom: 34px; }
+.tall.neroli h1 { left: 26px; top: 90px; font-size: 96px; } .tall.neroli .say { left: 28px; top: 274px; font-size: 19px; } .tall.neroli .stars { display: none; } .tall.neroli .web > u { left: 24px; right: 24px; top: auto; bottom: 26px; text-align: center; font-size: 20px; z-index: 2; } .tall.neroli .arch { right: 68px; height: 350px; } .tall.neroli .bottle { right: 130px; bottom: 92px; height: 266px; } .tall.neroli .leaf:nth-of-type(3) { right: 340px; bottom: 210px; } .tall.neroli .slice { right: 300px; bottom: 96px; } .tall.neroli .slice:nth-of-type(5) { bottom: 110px; right: 40px; } .tall.neroli .leaf:nth-of-type(1) { right: 300px; top: 372px; } .tall.neroli .leaf:nth-of-type(2) { right: 24px; top: 400px; }

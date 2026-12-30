@@ -172,7 +172,7 @@ export async function film({ length, cast, titles, scenes, move }) {
     }
   };
 
-  await Promise.all([400, 500, 600].flatMap((w) => [document.fonts.load(`${w} 20px Inter`), document.fonts.load(`${w} 20px Inter`, "\u0131")]).concat([document.fonts.load("700 20px Inter")], [...document.images].map((img) => img.decode())));
+  await Promise.all([400, 500, 600].flatMap((w) => [document.fonts.load(`${w} 20px Inter`), document.fonts.load(`${w} 20px Inter`, "\u0131")]).concat([...document.fonts].filter((font) => font.family !== "Inter" || font.weight === "700").map((font) => font.load()), [...document.images].map((img) => img.decode())));
   window.draw(0);
   window.seconds = length;
   window.ready = true;

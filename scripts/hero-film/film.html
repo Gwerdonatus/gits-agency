@@ -8,6 +8,7 @@
   -play to watch it; render.mjs turns them into the videos.
 -->
 <link rel="stylesheet" href="apps.css">
+<link rel="stylesheet" href="sites.css">
 <style>
   @font-face { font-family: Inter; font-weight: 400; src: url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
   @font-face { font-family: Inter; font-weight: 500; src: url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
@@ -18,13 +19,13 @@
   #stage { position: relative; overflow: hidden; font-family: Inter; color: #0b0b12; }
   #stage { background: #fff; perspective: 2600px; }
   .set { position: absolute; inset: 0; transform-style: preserve-3d; }
-  .page, .sheet, .shade { position: absolute; inset: 0; overflow: hidden; }
+  .page, .sheet, .shade, .wash { position: absolute; inset: 0; overflow: hidden; }
   .page.white { background: radial-gradient(70% 90% at 100% 0, #dce8ff, #dce8ff00), radial-gradient(70% 90% at 0 105%, #dce8ff, #dce8ff00), radial-gradient(40% 55% at 100% 105%, #fff3bf, #fff3bf00), #fff; }
   .page.yellow { background: radial-gradient(90% 110% at 20% 0, #ffe04d, #ffd400 60%); }
   .page.blue { background: radial-gradient(90% 110% at 20% 0, #3f78ff, #1557ff 60%); }
   .page.green { background: radial-gradient(90% 110% at 20% 0, #25c586, #10ab6c 60%); }
   .page.coral { background: radial-gradient(90% 110% at 20% 0, #ff8468, #ff6b4a 60%); }
-  .shade { background: #04103a; opacity: 0; }
+  .shade { background: #04103a; opacity: 0; z-index: 9; }
   .yellow .shade { background: #a34a00; }
   .dot { position: absolute; left: 0; top: 0; border-radius: 50%; }
   #grain { position: absolute; inset: 0; opacity: .02; mix-blend-mode: multiply; }
@@ -79,6 +80,15 @@
   .grid { position: relative; height: 400px; margin-top: 12px; background: repeating-linear-gradient(#e8eaf0 0 1px, #fff0 1px 25%), repeating-linear-gradient(90deg, #e8eaf0 0 1px, #fff0 1px 20%); }
   .slot { position: absolute; width: 20%; padding: 5px; }
   .slot u { display: block; height: 100%; padding: 14px 12px; border-radius: 14px; color: #fff; font-size: 21px; line-height: 1.3; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .flyer { display: grid; place-items: center; z-index: 5; border-radius: 13px; background: #1557ff; color: #fff; font-size: 19px; font-weight: 600; box-shadow: 0 24px 40px -8px rgba(9,40,140,.55); }
+  .phone.app-booking { background: #eef2fb; font-size: 15.5px; line-height: 1.35; }
+  .app-booking header { display: flex; align-items: center; gap: 11px; padding: 42px 16px 13px; background: #fff; font-size: 18px; font-weight: 600; letter-spacing: -.02em; border-bottom: 1px solid #dfe5f3; } .app-booking header .app-icon { width: 42px; height: 42px; } .app-booking header small { display: block; font-weight: 400; color: #10935e; letter-spacing: 0; }
+  .app-booking .talk { position: relative; padding: 16px 13px; } .app-booking p { width: fit-content; max-width: 205px; padding: 11px 15px; border-radius: 20px; background: #fff; }
+  .app-booking .me { margin-left: auto; background: #1557ff; color: #fff; transform-origin: 100% 100%; } .app-booking .wait { position: absolute; top: 92px; display: flex; gap: 5px; padding: 15px 16px; } .app-booking .wait i { width: 8px; height: 8px; border-radius: 50%; background: #8b96b5; }
+  .app-booking .offer { margin-top: 14px; transform-origin: 0 0; } .app-booking .offer div { display: grid; gap: 8px; width: 190px; margin-top: 9px; } .app-booking .offer b { padding: 11px 0; border-radius: 15px; border: 2px solid #1557ff; background: #fff; color: #1557ff; text-align: center; font-weight: 600; font-size: 17px; }
+  .app-booking .yes { display: flex; align-items: center; gap: 12px; margin-top: 15px; padding: 14px; border-radius: 22px; background: #fff; font-size: 18px; font-weight: 600; letter-spacing: -.02em; box-shadow: 0 14px 26px -12px rgba(16,32,84,.4); } .app-booking .yes svg { width: 42px; flex: none; } .app-booking .yes small { display: block; font-weight: 400; font-size: 14px; letter-spacing: 0; color: #666b78; }
+  .app-booking footer { position: absolute; left: 13px; right: 13px; bottom: 17px; height: 42px; padding: 0 17px; border-radius: 99px; background: #fff; color: #9aa3b9; line-height: 42px; }
+  .app-booking .touch { position: absolute; left: 82px; top: 306px; width: 52px; height: 52px; border-radius: 50%; background: #0b1440; opacity: 0; }
   .invoice { width: 400px; padding: 34px 34px 38px; overflow: hidden; }
   .invoice b { display: block; margin-bottom: 22px; font-size: 40px; letter-spacing: -.04em; }
   .invoice p { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid #e8eaf0; font-size: 20px; }

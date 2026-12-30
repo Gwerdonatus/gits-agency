@@ -1,13 +1,14 @@
 // Automation slide: one enquiry handled end to end.
 // Each change of page is something automation does: a reply being typed, a
 // calendar flipping over, a switch turning on, a document being sent.
-import { CX, CY, H, INK, L, PAPER, PEOPLE, SHAPES, W, add, bubble, clamp, done, film, glide, launch, mix, pages, set, settle, show, span } from "./engine.js";
+import { CX, CY, H, INK, L, PAPER, PEOPLE, SHAPES, W, add, bubble, clamp, film, glide, launch, mix, pages, set, settle, show, span } from "./engine.js";
+import { iconHtml } from "./apps.js";
 
 const TYPING = [1.0, 2.1];
 const TILES = [3.85, 4.9];
-const SWITCH = [8.1, 9.45];
-const SEND = [12.35, 13.35];
-const LENGTH = 16.2;
+const SWITCH = [11.35, 12.7];
+const SEND = [15.6, 16.6];
+const LENGTH = 19.45;
 
 const [last, first, blue, yellow, green] = pages(["white", "white", "blue", "yellow", "green"]);
 const YELLOW = "radial-gradient(90% 110% at 20% 0, #ffe04d, #ffd400 60%)";
@@ -134,21 +135,77 @@ const SEND_ICON = '<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>';
 const DOC_ICON = '<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>';
 const CHART_ICON = '<path d="M5 20v-7M12 20V5M19 20v-10"/>';
 const BELL_ICON = '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/>';
+const MOON_ICON = '<path fill="#ffd400" stroke="#ffd400" d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>';
 const MOON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="#ffd400"><path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/></svg>';
 const note = (path, color, text, detail) => ({ kind: "note", html: `${icon(path, color)}<div>${text}<small>${detail}</small></div>` });
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-// day, row, rows tall, colour, when it lands
-const SLOTS = [[0, 0, 1, "#d9e6ff", 0.25], [2, 1, 1, "#d9e6ff", 0.33], [4, 0, 2, "#ffe9d9", 0.41], [1, 2, 1, "#d8f5e7", 0.49], [0, 3, 1, "#ffe9d9", 0.57], [2, 3, 1, "#d8f5e7", 0.65], [4, 3, 1, "#d9e6ff", 0.73], [3, 1, 1, "#1557ff", 1.05]];
+// How the booking goes, in seconds after the phone appears.
+const CHAT = { ask: 0.35, typing: 0.8, offer: 1.25, tap: 2.2, booked: 2.65, fly: 2.8, land: 3.4 };
+// day, row, rows tall, colour, when it lands, what it says
+const NEW = "#1557ff";
+const SLOTS = [[0, 0, 1, "#d9e6ff", 0.25], [2, 1, 1, "#d9e6ff", 0.33], [4, 0, 2, "#ffe9d9", 0.41], [1, 2, 1, "#d8f5e7", 0.49], [0, 3, 1, "#ffe9d9", 0.57], [2, 3, 1, "#d8f5e7", 0.65], [3, 1, 1, NEW, CHAT.land, "10:00<br>Haircut"], [1, 0, 1, NEW, 4.25, "9:30<br>Colour"], [3, 3, 1, NEW, 4.45, "4:00<br>Trim"], [4, 2, 1, NEW, 4.65, "2:30<br>Braids"]];
 const calendar = {
   kind: "card calendar",
-  html: `<header><b>This week</b><span>Auto-booking on</span></header><div class="days">${DAYS.map((d) => `<i>${d}</i>`).join("")}</div><div class="grid">${SLOTS.map(([d, r, n, c]) => `<div class="slot" style="left:${d * 20}%;top:${r * 25}%;height:${n * 25}%"><u style="background:${c}">${c === "#1557ff" ? "10:00<br>Booked" : ""}</u></div>`).join("")}</div>`,
+  html: `<header><b>This week</b><span>Auto-booking on</span></header><div class="days">${DAYS.map((d) => `<i>${d}</i>`).join("")}</div><div class="grid">${SLOTS.map(([d, r, n, c, , text = ""]) => `<div class="slot" style="left:${d * 20}%;top:${r * 25}%;height:${n * 25}%"><u style="background:${c}">${text}</u></div>`).join("")}</div>`,
   act: (el, t) => el.querySelectorAll("u").forEach((slot, i) => {
-    const land = settle(span(t, SLOTS[i][4], SLOTS[i][4] + 0.35));
-    const big = i === SLOTS.length - 1 ? 0.6 : 0;
-    slot.style.opacity = clamp(land * 3);
-    slot.style.transform = `scale(${0.6 + big + (0.4 - big) * land})`;
+    const at = SLOTS[i][4];
+    const land = settle(span(t, at, at + 0.35));
+    slot.style.opacity = clamp(land * (at === CHAT.land ? 9 : 3));
+    slot.style.transform = `scale(${at === CHAT.land ? 1 + 0.14 * Math.sin(span(t, at, at + 0.35) * Math.PI) : 0.6 + 0.4 * land})`;
   }),
+};
+
+// The customer's side: a question, three times to choose from, one tap.
+const TIMES = ["Wed 2:00", "Thu 10:00", "Fri 4:30"];
+const booking = {
+  kind: "phone app-booking",
+  html: `<header>${iconHtml("calendar")}<div>Glow Studio<small>Replies in seconds</small></div></header><div class="talk">
+    <p class="me">Hi! Can I get a haircut this week?</p><p class="wait"><i></i><i></i><i></i></p>
+    <div class="offer"><p>Of course! Pick a time that suits you:</p><div>${TIMES.map((time) => `<b>${time}</b>`).join("")}</div></div>
+    <div class="yes"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="29" fill="#10ab6c"/><path d="M18 30l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div>You\u2019re booked!<small>Thursday, 10:00 AM</small></div></div></div><footer>Message</footer><div class="touch"></div><div class="island"></div>`,
+  act: (el, t) => {
+    const come = (selector, at) => {
+      const node = el.querySelector(selector);
+      const p = settle(span(t, at, at + 0.4));
+      node.style.opacity = span(t, at, at + 0.12);
+      node.style.transform = `translateY(${(1 - p) * 26}px) scale(${0.86 + 0.14 * p})`;
+      return node;
+    };
+    come(".me", CHAT.ask);
+    const wait = come(".wait", CHAT.typing);
+    if (t > CHAT.offer) wait.style.opacity = 0;
+    [...wait.children].forEach((dot, i) => { dot.style.transform = `translateY(${-Math.max(0, Math.sin(t * 13 - i * 0.9)) * 5}px)`; });
+    come(".offer", CHAT.offer);
+    come(".yes", CHAT.booked);
+    const tap = span(t, CHAT.tap - 0.3, CHAT.tap + 0.35);
+    el.querySelectorAll(".offer b").forEach((time, i) => {
+      const p = settle(span(t, CHAT.offer + 0.15 + i * 0.09, CHAT.offer + 0.5 + i * 0.09));
+      const chosen = i === 1 && t >= CHAT.tap;
+      time.style.opacity = p * (t >= CHAT.tap && i !== 1 ? 0.4 : 1);
+      time.style.scale = 0.7 + 0.3 * p - (i === 1 ? 0.07 * Math.sin(span(t, CHAT.tap - 0.08, CHAT.tap + 0.2) * Math.PI) : 0);
+      time.style.background = chosen ? "#1557ff" : "";
+      time.style.color = chosen ? "#fff" : "";
+    });
+    const touch = el.querySelector(".touch");
+    touch.style.opacity = Math.sin(tap * Math.PI) * 0.5;
+    touch.style.scale = 1.7 - 0.9 * settle(span(tap, 0, 0.5)) + 0.6 * span(tap, 0.55, 1);
+  },
+};
+// The chosen time, on its way from the chat to the calendar.
+const flyer = {
+  kind: "flyer", html: "10:00",
+  act: (el, t) => {
+    const p = glide(span(t, CHAT.fly, CHAT.land));
+    const from = el.parentNode.querySelectorAll(".offer b")[1].getBoundingClientRect();
+    const to = el.parentNode.querySelectorAll(".slot u")[6].getBoundingClientRect();
+    const on = t >= CHAT.fly && t < CHAT.land + 0.02;
+    el.style.opacity = on ? 1 : 0;
+    el.style.width = `${mix(from.width, to.width, p)}px`;
+    el.style.height = `${mix(from.height, to.height, p)}px`;
+    const [x, y] = [mix(from.left + from.width / 2, to.left + to.width / 2, p), mix(from.top + from.height / 2, to.top + to.height / 2, p) - Math.sin(p * Math.PI) * 150];
+    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${Math.sin(p * Math.PI) * 9}deg) scale(${1 + 0.35 * Math.sin(p * Math.PI)})`;
+  },
 };
 
 const FIELDS = [["Supplier", "Northside Supplies"], ["Invoice no.", "2048"], ["Total", "$480.00"], ["Due", "Friday"]];
@@ -167,13 +224,13 @@ const invoice = {
 };
 
 const cast = {
-  ...PEOPLE, ...SHAPES, calendar, invoice,
+  ...PEOPLE, ...SHAPES, calendar, booking, flyer, invoice,
   moon: { kind: "pill", html: `${MOON}11:48 PM` },
-  ask: bubble("Hi, are you free<br>on Thursday morning?"),
-  reply: { ...bubble("Yes! 10:00 is open.<br>Shall I book it for you?"), css: "background:#ffd400" },
+  ask: bubble("Hi, do you deliver<br>on Sundays?"),
+  reply: { ...bubble("Yes, 9 AM to 6 PM.<br>Shall I arrange one?"), css: "background:#ffd400" },
   yes: bubble("Yes please"),
-  booked: done("Booked for Thursday", "10:00 AM, added to calendar", "#fff"),
-  remind: note(BELL_ICON, "#ff6b4a", "Reminder scheduled", "Wednesday, 5:00 PM"),
+  remind: note(BELL_ICON, "#ff6b4a", "Reminder set", "Wednesday, 5:00 PM"),
+  slept: note(MOON_ICON, "#0b1440", "Done while you slept", "4 bookings, 0 missed"),
   sent: note(SEND_ICON, "#1557ff", "Invoice sent", "Straight after the visit"),
   record: note(DOC_ICON, "#ff6b4a", "Bill logged", "No copying and pasting"),
   report: note(CHART_ICON, "#0b0b12", "Weekly report ready", "Every Monday, 8:00 AM"),
@@ -182,8 +239,8 @@ const cast = {
 const titles = [
   { page: first, from: 0.0, to: TYPING[1], small: "Instant", big: "Replies", inks: INK, stay: true },
   { page: yellow, from: TILES[1] - 0.02, to: 6.0, small: "Automatic", big: "Bookings", inks: INK },
-  { page: green, from: 9.35, to: 10.6, small: "Less", big: "Paperwork", inks: PAPER },
-  { page: last, from: 13.0, to: LENGTH - 0.3, small: "That\u2019s", big: "GITS.", inks: INK },
+  { page: green, from: 12.6, to: 13.85, small: "Less", big: "Paperwork", inks: PAPER },
+  { page: last, from: 16.25, to: LENGTH - 0.3, small: "That\u2019s", big: "GITS.", inks: INK },
 ];
 
 const scenes = [
@@ -204,23 +261,26 @@ const scenes = [
     ["reply", 0.92, 0, 140, 180, 0, 0, 0.8],
     ["yes", 0.92, 0, 40, 312, 0, 0, 1.3],
   ] },
-  { page: yellow, from: 5.85, to: 9.55, items: L ? [
-    ["white", 420, 420, 520, 90, 0, 0, 0],
-    ["blue", 330, 330, -610, 190, 0, 0, 0.05],
-    ["coral", 110, 110, 90, -350, 0, 0, 0.2],
-    ["calendar", 1.12, 0, -170, 30, 8, 0, 0],
-    ["suit", 340, 440, 500, 0, -9, 0, 0.12, 36],
-    ["booked", 1.05, 0, 360, 150, 0, 0, 1.2],
-    ["remind", 0.98, 0, 330, 270, 0, 0, 1.45],
+  { page: yellow, from: 5.85, to: 12.8, items: L ? [
+    ["white", 420, 420, 540, 60, 0, 0, 0],
+    ["blue", 420, 420, -450, 110, 0, 0, 0.05],
+    ["coral", 110, 110, 40, -350, 0, 0, 0.2],
+    ["calendar", 1.02, 0, 270, -30, -7, 0, 0],
+    ["booking", 326, 699, -400, 22, 7, 0, 0],
+    ["flyer", 1, 0, 0, 0, 0, 0, 0],
+    ["remind", 0.98, 0, 16, 285, 0, 0, 3.75],
+    ["slept", 1.04, 0, 470, 300, 0, 0, 4.3],
   ] : [
-    ["white", 330, 330, 180, 220, 0, 0, 0],
-    ["blue", 240, 240, -250, 210, 0, 0, 0.05],
-    ["coral", 84, 84, 280, -310, 0, 0, 0.2],
-    ["calendar", 0.86, 0, 0, -120, 6, 0, 0],
-    ["suit", 280, 330, 190, 215, -8, 0, 0.12, 32],
-    ["booked", 0.88, 0, -90, 245, 0, 0, 1.25],
+    ["white", 380, 380, 190, -60, 0, 0, 0],
+    ["blue", 300, 300, -210, 60, 0, 0, 0.05],
+    ["coral", 84, 84, 290, -330, 0, 0, 0.2],
+    ["calendar", 0.6, 0, 124, -150, -5, 0, 0],
+    ["booking", 292, 626, -192, 34, 5, 0, 0],
+    ["flyer", 1, 0, 0, 0, 0, 0, 0],
+    ["remind", 0.74, 0, 168, 96, 0, 0, 3.75],
+    ["slept", 0.8, 0, 150, 205, 0, 0, 4.3],
   ] },
-  { page: green, from: 10.45, to: SEND[1], items: L ? [
+  { page: green, from: 13.7, to: SEND[1], items: L ? [
     ["yellow", 480, 480, -480, 70, 0, 0, 0],
     ["white", 120, 120, 640, -250, 0, 0, 0.18],
     ["scarf", 370, 480, -540, 40, 10, 0, 0.1, 36],
@@ -237,7 +297,7 @@ const scenes = [
     ["sent", 0.92, 0, 30, 212, 0, 0, 0.8],
     ["report", 0.92, 0, 30, 314, 0, 0, 1.05],
   ] },
-  { page: last, from: 12.85, to: LENGTH - 0.25, ring: true, items: L ? [
+  { page: last, from: 16.1, to: LENGTH - 0.25, ring: true, items: L ? [
     ["yellow", 260, 260, 640, -180, 0, 0, 0],
     ["blue", 300, 300, -590, 240, 0, 0, 0.04],
     ["mint", 130, 130, 60, 372, 0, 0, 0.12],
@@ -247,16 +307,16 @@ const scenes = [
     ["smile", 200, 240, 290, -350, -6, 0, 0.1, 26],
     ["invoice", 0.62, 0, 650, 70, -12, 4, 0.14],
     ["reply", 0.72, 0, -430, 330, 8, 0, 0.18],
-    ["suit", 200, 240, 500, 330, -8, 0, 0.22, 26],
-    ["sent", 0.8, 0, -60, 330, 0, 0, 0.26],
-    ["report", 0.8, 0, 240, 390, 0, 0, 0.3],
+    ["booking", 170, 364, 452, 262, -8, 0, 0.22],
+    ["sent", 0.8, 0, -130, 322, 0, 0, 0.26],
+    ["slept", 0.8, 0, 150, 385, 0, 0, 0.3],
   ] : [
     ["yellow", 170, 170, 40, -300, 0, 0, 0],
     ["blue", 220, 220, -260, 320, 0, 0, 0.04],
     ["coral", 120, 120, 300, 180, 0, 0, 0.1],
     ["calendar", 0.46, 0, 200, -285, -10, 0, 0],
     ["scarf", 176, 206, -160, -284, 8, 0, 0.08, 24],
-    ["suit", 200, 240, -200, 290, 8, 0, 0.12, 24],
+    ["booking", 150, 322, -226, 292, 8, 0, 0.12],
     ["sent", 0.66, 0, 130, 210, 0, 0, 0.18],
     ["reply", 0.66, 0, 160, 325, 0, 0, 0.24],
   ] },

@@ -177,7 +177,8 @@ interface CardData {
   bgVideoPortrait?: string; // cut for phones, where the card is tall and narrow
   dwellMs?: number; // time on screen before autoplay moves on, if not the default
   stillAt?: number; // second of the video to hold for reduced motion
-  labelClass?: string; // text colour of the closed strip, when `light` does not suit it
+  closedGradient?: string; // the strip before it opens, if not bgGradient
+  labelClass?: string; // and its text colour, when `light` does not suit it
   light?: boolean; // pale background, so the text on it is dark
   deepFrom?: number; // seconds of the video between which that text turns white
   deepUntil?: number;
@@ -266,6 +267,12 @@ function CrossfadeBackground({
     return (
       <div className="absolute inset-0" style={{ background: card.bgGradient }}>
         <PanelVideo card={card} isActive={isActive} />
+        {card.closedGradient && (
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{ background: card.closedGradient, opacity: isActive ? 0 : 1, transition: "opacity 350ms ease" }}
+          />
+        )}
         {card.light && (
           <div className="pointer-events-none absolute inset-0 rounded-[24px] ring-1 ring-inset ring-blue-900/10" />
         )}
@@ -305,6 +312,7 @@ function CrossfadeBackground({
 }
 
 const DEFAULT_DWELL_MS = 4000;
+const FILM_BACKDROP = "linear-gradient(20deg, #E3EDFF 0%, #FFFFFF 45%, #E3EDFF 100%)"; // matches the first frame
 
 const cardsData: CardData[] = [
   {
@@ -323,15 +331,17 @@ const cardsData: CardData[] = [
     label: "Platforms",
     title: "Web & Platforms",
     description: "High-performance sites that convert. We design for speed, SEO, and revenue — not just aesthetics.",
-    bgGradient: "linear-gradient(160deg, #FFE04D 0%, #FFD400 60%)", // the closed strip
+    bgGradient: FILM_BACKDROP,
+    closedGradient: "linear-gradient(160deg, #334155 0%, #1e293b 60%, #0f172a 100%)",
+    labelClass: "text-white",
     // Websites, platforms and apps. Source and renderer: scripts/hero-film.
     bgVideo: "/hero/websites-film.mp4",
     bgVideoPortrait: "/hero/websites-film-portrait.mp4",
-    dwellMs: 15600, // the length of the film
-    stillAt: 14,
+    dwellMs: 17950, // the length of the film
+    stillAt: 16.4,
     light: true,
-    deepFrom: 3.8, // the stretch where the page is blue
-    deepUntil: 7.3,
+    deepFrom: 6.15, // the stretch where the page is blue
+    deepUntil: 9.65,
     href: "/services/websites-digital-experiences",
   },
   {
@@ -339,13 +349,12 @@ const cardsData: CardData[] = [
     label: "Automation",
     title: "AI & Automation",
     description: "Automate the work that slows your team down. We build smart systems that run 24/7 and scale infinitely.",
-    bgGradient: "linear-gradient(160deg, #3F78FF 0%, #1557FF 60%)",
-    labelClass: "text-white",
+    bgGradient: FILM_BACKDROP,
     // One enquiry handled end to end. Source and renderer: scripts/hero-film.
     bgVideo: "/hero/automation-film.mp4",
     bgVideoPortrait: "/hero/automation-film-portrait.mp4",
-    dwellMs: 16200, // the length of the film
-    stillAt: 14.9,
+    dwellMs: 19450, // the length of the film
+    stillAt: 18.2,
     light: true,
     deepFrom: 1.8, // the stretch where the page is blue
     deepUntil: 4.15,

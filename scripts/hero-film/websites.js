@@ -1,14 +1,16 @@
 // Platforms slide: websites, platforms and apps.
 // Each change of page is a different physical move: a dot bursts, a box turns,
 // a ball rolls away, icons open into apps, sheets sweep up.
-import { CX, CY, H, INK, L, PAPER, PORTRAIT, SHAPES, W, add, film, glide, launch, mix, pages, photo, set, settle, show, site, span } from "./engine.js";
+import { CX, CY, H, INK, L, PAPER, PORTRAIT, SHAPES, W, add, film, glide, launch, mix, pages, photo, set, settle, show, span } from "./engine.js";
+import { SITES } from "./sites.js";
 import { APPS, PLATFORMS, iconHtml, iconNames } from "./apps.js";
 
 const BURST = [1.4, 2.05];
-const TURN = [3.35, 4.25];
-const ROLL = [7.05, 8.15];
-const OPEN = [9.0, 9.95];
-const SWEEP = [11.55, 12.35];
+const TOUR = [2.55, 5.4]; // from the first website to the last
+const TURN = [5.7, 6.6];
+const ROLL = [9.4, 10.5];
+const OPEN = [11.35, 12.3];
+const SWEEP = [13.9, 14.7];
 
 const [last, first, coral, blue, yellow] = pages(["white", "white", "coral", "blue", "yellow"]);
 const SHEETS = ["#ffd400", "#1557ff"].map((color) => {
@@ -23,6 +25,7 @@ const dot = add("dot", "", first);
 const side = (deg, back) => `translateZ(${-W / 2 - back}px) rotateY(${deg}deg) translateZ(${W / 2}px)`;
 
 function move(t) {
+  goBy(t);
   openApps(t);
   hop(Math.min(t, BURST[1]));
 
@@ -93,12 +96,8 @@ function hop(t) {
   dot.style.transform = `translate(${dot.land[0]}px, ${dot.land[1]}px) translate(-50%, -50%) scale(${2 - squash}, ${squash})`;
 }
 
-const elowen = site("screens/elowen.webp", "Elowen Living");
-elowen.act = (el, t) => { el.querySelector("img").style.transform = `translateY(${t > 90 ? 0 : -glide(span(t, 0.6, 2.1)) * 230}px)`; };
 const cast = {
-  ...SHAPES, ...APPS, ...PLATFORMS, elowen,
-  sanmark: site("sanmark.webp", "Sanmark Luxury"),
-  selo: site("selo.webp", "Selo"),
+  ...SHAPES, ...APPS, ...PLATFORMS, ...SITES,
   hoodie: photo("people/hoodie.webp", "50% 40%"),
   glasses: photo("people/glasses-close.webp", "45% 40%"),
   terrace: photo("people/terrace.webp", "42% 50%"),
@@ -108,31 +107,22 @@ const cast = {
 
 const titles = [
   { page: first, from: 0.0, to: 2.05, small: "Better", big: "Webs<span>\u0131</span>tes", inks: INK, stay: true },
-  { page: blue, from: 3.85, to: 5.15, small: "Smarter", big: "Platforms", inks: PAPER },
-  { page: coral, from: 7.55, to: 9.15, small: "Everyday", big: "Apps", inks: PAPER },
-  { page: last, from: 12.25, to: 15.3, small: "That\u2019s", big: "GITS.", inks: INK },
+  { page: blue, from: 6.2, to: 7.5, small: "Smarter", big: "Platforms", inks: PAPER },
+  { page: coral, from: 9.9, to: 11.5, small: "Everyday", big: "Apps", inks: PAPER },
+  { page: last, from: 14.6, to: 17.65, small: "That\u2019s", big: "GITS.", inks: INK },
 ];
 
 const scenes = [
-  { page: yellow, from: 1.72, to: 4.3, items: L ? [
-    ["tile", 380, 380, -560, 60, 0, -12, 0.04],
-    ["white", 400, 400, 555, 120, 0, 0, 0],
-    ["coral", 120, 120, 250, -345, 0, 0, 0.2],
-    ["sanmark", 640, 404, -420, 98, 16, 0, 0.1],
-    ["selo", 520, 302, 505, -150, -16, 0, 0.16],
-    ["elowen", 800, 540, 60, 20, 0, 0, 0],
-    ["hoodie", 262, 340, 560, 190, -9, 0, 0.24, 30],
-    ["grey", 210, 262, -640, 235, 12, 0, 0.32, 28],
+  { page: yellow, from: 1.72, to: TURN[1], items: L ? [
+    ["tile", 420, 420, -470, 90, 0, -12, 0.04],
+    ["white", 440, 440, 470, 110, 0, 0, 0],
+    ["coral", 120, 120, 330, -345, 0, 0, 0.2],
   ] : [
-    ["tile", 290, 290, -240, -110, 0, -12, 0.04],
-    ["white", 330, 330, 190, 250, 0, 0, 0],
-    ["coral", 90, 90, 250, -270, 0, 0, 0.2],
-    ["sanmark", 520, 330, -120, -215, 12, 0, 0.1],
-    ["selo", 400, 232, -150, 330, 10, 0, 0.16],
-    ["elowen", 610, 430, 26, 40, 0, 0, 0],
-    ["hoodie", 236, 300, 212, 290, -9, 0, 0.22, 28],
+    ["tile", 330, 330, -200, -190, 0, -12, 0.04],
+    ["white", 360, 360, 190, 220, 0, 0, 0],
+    ["coral", 96, 96, 280, -340, 0, 0, 0.2],
   ] },
-  { page: blue, from: 5.0, to: 8.2, items: L ? [
+  { page: blue, from: 7.35, to: 10.55, items: L ? [
     ["yellow", 460, 460, -520, 110, 0, 0, 0],
     ["sky", 340, 340, 600, 180, 0, 0, 0.05],
     ["white", 110, 110, -60, -350, 0, 0, 0.2],
@@ -156,33 +146,76 @@ const scenes = [
     ["yellow", 430, 430, 150, 130, 0, 0, 0],
     ["tile", 330, 330, -210, -130, 0, 10, 0.03],
   ] },
-  { page: last, from: 12.0, to: 15.35, ring: true, items: L ? [
+  { page: last, from: 14.35, to: 17.7, ring: true, items: L ? [
     ["yellow", 250, 250, 640, -190, 0, 0, 0],
     ["blue", 280, 280, -590, 270, 0, 0, 0.04],
     ["coral", 120, 120, -100, 290, 0, 0, 0.12],
     ["sky", 170, 170, 640, 300, 0, 0, 0.16],
-    ["elowen", 380, 256, 620, -310, -14, 0, 0],
+    ["dune", 390, 254, 610, -310, -14, 0, 0],
+    ["aura", 290, 189, 30, 385, 0, 0, 0.3],
     ["shopfront", 380, 0, -640, 20, 16, 0, 0.05],
     ["denim", 190, 240, 300, -345, -6, 0, 0.1, 26],
     ["terrace", 190, 236, 655, 40, -12, 0, 0.14, 26],
     ["wallet", 150, 322, 470, 235, -10, 0, 0.18],
-    ["fleet", 360, 220, -520, 335, 10, 0, 0.18],
-    ["hoodie", 186, 232, -245, 335, 6, 0, 0.22, 26],
+    ["indigo", 340, 221, -640, 330, 12, 0, 0.18],
+    ["hoodie", 170, 210, -218, 345, 6, 0, 0.22, 26],
     ["grey", 186, 232, 270, 340, -5, 0, 0.26, 26],
-    ["glasses", 186, 232, 12, 350, 0, 0, 0.3, 26],
+    ["glasses", 150, 186, -392, 312, 0, 0, 0.3, 26],
   ] : [
     ["yellow", 170, 170, 40, -300, 0, 0, 0],
     ["blue", 220, 220, -260, 340, 0, 0, 0.04],
     ["sky", 130, 130, 190, 350, 0, 0, 0.1],
     ["denim", 176, 216, -220, -290, 8, 0, 0, 24],
     ["terrace", 176, 206, 0, -335, 0, 0, 0.05, 24],
-    ["elowen", 300, 200, 240, -270, -10, 0, 0.08],
+    ["dune", 300, 195, 240, -270, -10, 0, 0.08],
     ["shopfront", 300, 0, -240, 230, 10, 0, 0.12],
     ["hoodie", 170, 210, -20, 300, 0, 0, 0.18, 24],
     ["wallet", 140, 300, 130, 330, -6, 0, 0.22],
     ["grey", 160, 200, 275, 270, -10, 0, 0.26, 24],
   ] },
 ];
+
+// The websites go by one at a time, each turning to face the viewer.
+// The page changes colour with them, and is yellow again for the last.
+const TALL = !L;
+const WASHES = [["#4fe3a6", "#2fd08c"], ["#b4dcff", "#8cc8ff"], ["#ffb3d9", "#ff8fc6"], ["#ffe04d", "#ffd400"]].map(([light, color]) => {
+  const el = add("wash", "", yellow);
+  el.style.background = `radial-gradient(90% 110% at 20% 0, ${light}, ${color} 60%)`;
+  return el;
+});
+const FRAME = L ? { w: 800, h: 521, zoom: 1.1, step: 690 } : { w: 440, h: 740, zoom: 1, step: 420 };
+const tour = ["dune", "aura", "indigo", "kora", "neroli"].map((name) => {
+  const el = add(`item ${cast[name].kind}${TALL ? " tall" : ""}`, cast[name].html, yellow);
+  el.style.width = `${FRAME.w}px`;
+  el.style.height = `${FRAME.h}px`;
+  return { el, act: cast[name].act };
+});
+
+function goBy(t) {
+  if (t < BURST[0] || t > TURN[1]) return;
+  const steps = tour.length - 1;
+  const along = span(t, ...TOUR) * steps;
+  const at = Math.min(steps, Math.floor(along) + glide(span(along % 1, 0.18, 1)));
+  const enter = settle(span(t, 1.72, 2.9));
+  WASHES.forEach((el, i) => {
+    // Opens from behind the website that is on its way in.
+    const p = span(at, i + 0.04, i + 0.96);
+    if (!show(el, p > 0 && at < i + 2)) return;
+    el.style.clipPath = p < 1 ? `circle(${p * Math.hypot(W, H) * 1.02}px at ${mix(W * 1.02, CX, p)}px ${CY}px)` : "none";
+  });
+  tour.forEach(({ el, act }, i) => {
+    const off = i - at;
+    const far = Math.min(1, Math.abs(off));
+    if (!show(el, t >= 1.72 && Math.abs(off) < 1.9)) return;
+    const x = Math.sign(off) * (far * FRAME.step + Math.max(0, Math.abs(off) - 1) * 420) * enter;
+    const lift = Math.sin(t * 1.5 + i) * 4;
+    el.style.zIndex = 5 - Math.round(Math.abs(off) * 2);
+    el.style.opacity = span(t, 1.72, 1.9) * (1 - span(Math.abs(off), 1.4, 1.9));
+    el.style.transform = `translate(${CX + x}px, ${CY + (L ? 12 : 0) + lift}px) translate(-50%, -50%) perspective(1800px) rotateY(${-Math.sign(off) * far * 34}deg) scale(${FRAME.zoom * (0.5 + 0.5 * enter) * (1 - 0.3 * far)})`;
+    // Each one starts moving as it comes to the front.
+    act(el, Math.max(0, t - (TOUR[0] + ((i - 0.75) / steps) * (TOUR[1] - TOUR[0]))));
+  });
+}
 
 // The icons ring the title, then five of them open into the apps they stand for.
 // [app, width, height, x, y] and where the rest drift to.
@@ -226,11 +259,11 @@ coral.append(byAngle.find((icon) => icon.name === "hello").el);
 function openApps(t) {
   if (t < ROLL[0] || t > SWEEP[1] + 0.3) return;
   byAngle.forEach(({ el, name, angle, into, rest }, i) => {
-    const pop = 7.72 + (((angle + Math.PI / 2) / (2 * Math.PI)) % 1) * 0.5;
+    const pop = ROLL[0] + 0.67 + (((angle + Math.PI / 2) / (2 * Math.PI)) % 1) * 0.5;
     if (!show(el, t >= pop)) return;
     const enter = settle(span(t, pop, pop + 0.8));
     const spring = 1 + 0.16 * Math.sin(span(t, pop, pop + 0.6) * Math.PI);
-    const turn = angle + (t - 8.4) * (L ? 0.16 : 0.05);
+    const turn = angle + (t - ROLL[1] - 0.25) * (L ? 0.16 : 0.05);
     // On phones the word fills the width, so the icons keep above and below it.
     const reach = mix(0.8, 1, enter);
     const ring = L
@@ -262,4 +295,4 @@ function openApps(t) {
   });
 }
 
-await film({ length: 15.6, cast, titles, scenes, move });
+await film({ length: 17.95, cast, titles, scenes, move });
