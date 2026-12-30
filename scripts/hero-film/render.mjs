@@ -15,11 +15,11 @@ import puppeteer from "puppeteer";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const FPS = 60;
-const SECONDS = 10;
+const SECONDS = 14;
 const WORKERS = 2;
 const CUTS = [
-  { name: "landscape", hash: "", width: 1600, height: 1000, out: "public/hero/product-film.mp4", crf: 22 },
-  { name: "portrait", hash: "#portrait", width: 720, height: 1320, out: "public/hero/product-film-portrait.mp4", crf: 23 },
+  { name: "landscape", hash: "", width: 1600, height: 1000, scale: "1920:1200", out: "public/hero/product-film.mp4", crf: 22 },
+  { name: "portrait", hash: "#portrait", width: 720, height: 1320, scale: "1080:1980", out: "public/hero/product-film-portrait.mp4", crf: 23 },
 ].filter((cut) => !process.argv[2] || cut.name === process.argv[2]);
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2" };
@@ -33,29 +33,28 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const url = `http://127.0.0.1:${server.address().port}/scripts/hero-film/film.html`;
 
-const browser = await puppeteer.launch({
-  args: ["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
-});
 for (const cut of CUTS) {
   const dir = await mkdtemp(join(tmpdir(), "hero-film-"));
   const total = FPS * SECONDS;
   let done = 0;
   await Promise.all(Array.from({ length: WORKERS }, async (_, worker) => {
-    const page = await browser.newPage();
-    await page.setViewport({ width: cut.width, height: cut.height });
+    // A browser each: Chrome stops drawing tabs that are behind another.
+    const browser = await puppeteer.launch({ args: ["--no-sandbox"] });
+    const [page] = await browser.pages();
+    await page.setViewport({ width: cut.width, height: cut.height, deviceScaleFactor: 2 });
     await page.goto(url + cut.hash);
-    await page.waitForFunction("window.ready === true");
+    await page.waitForFunction("window.ready === true", { polling: 100 });
     for (let f = worker; f < total; f += WORKERS) {
       await page.evaluate((t) => window.draw(t), f / FPS);
       await page.screenshot({ path: join(dir, `${String(f).padStart(4, "0")}.jpg`), type: "jpeg", quality: 96 });
       if (++done % 100 === 0) console.log(`${cut.name} ${done}/${total}`);
     }
-    await page.close();
+    await browser.close();
   }));
   const { status } = spawnSync("ffmpeg", [
     "-y", "-v", "error", "-framerate", String(FPS), "-i", join(dir, "%04d.jpg"),
     "-c:v", "libx264", "-preset", "slow", "-crf", String(cut.crf), "-pix_fmt", "yuv420p",
-    "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709",
+    "-vf", `scale=${cut.scale}:flags=lanczos:in_range=full:out_range=tv:out_color_matrix=bt709`,
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
     "-movflags", "+faststart", "-an", join(ROOT, cut.out),
   ], { stdio: "inherit" });
@@ -63,5 +62,4 @@ for (const cut of CUTS) {
   if (status) throw new Error(`ffmpeg failed on ${cut.out}`);
   console.log(`rendered ${cut.out}`);
 }
-await browser.close();
 server.close();

@@ -1,17 +1,57 @@
 <!doctype html>
 <meta charset="utf-8">
 <!--
-  The film on the homepage "AI & Automation" slide: a laptop, a phone and a
-  tablet in a white studio, showing GITS work. Every frame is a pure function of
-  time, window.draw(seconds). Serve the repository root and open
-  /scripts/hero-film/film.html (add #portrait for the phone cut) to preview it;
-  render.mjs turns it into the videos.
+  The film on the homepage "AI & Automation" slide: big type, then the work and
+  the people it is for. Every frame is a pure function of time,
+  window.draw(seconds). Serve the repository root and open
+  /scripts/hero-film/film.html (add #portrait for the phone cut, #play to watch
+  it, or #portrait-play); render.mjs turns it into the videos.
 -->
 <style>
-  body { margin: 0; background: #fff; overflow: hidden; }
-  canvas { display: block; }
+  @font-face { font-family: Inter; font-weight: 400; src: url(/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+  * { box-sizing: border-box; margin: 0; }
+  body { overflow: hidden; background: #fff; }
+  #stage { position: relative; overflow: hidden; font-family: Inter; color: #0b0b12; }
+  #stage { background: #fff; perspective: 2600px; }
+  .set { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .page, .sheet, .shade { position: absolute; inset: 0; overflow: hidden; }
+  .page.white { background: radial-gradient(70% 90% at 100% 0, #dce8ff, #dce8ff00), radial-gradient(70% 90% at 0 105%, #dce8ff, #dce8ff00), radial-gradient(40% 55% at 100% 105%, #fff3bf, #fff3bf00), #fff; }
+  .page.yellow { background: radial-gradient(90% 110% at 20% 0, #ffe04d, #ffd400 60%); }
+  .page.blue { background: radial-gradient(90% 110% at 20% 0, #3f78ff, #1557ff 60%); }
+  .page.coral { background: radial-gradient(90% 110% at 20% 0, #ff8468, #ff6b4a 60%); }
+  .shade { background: #04103a; opacity: 0; }
+  .yellow .shade { background: #a34a00; }
+  .dot { position: absolute; left: 0; top: 0; border-radius: 50%; }
+  #grain { position: absolute; inset: 0; opacity: .02; mix-blend-mode: multiply; }
+
+  /* Everything that moves is placed by its centre. */
+  .line, .item { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  .line { text-align: center; white-space: nowrap; }
+  .small { font-weight: 500; letter-spacing: -.02em; }
+  .big { font-weight: 500; letter-spacing: -.055em; line-height: 1.16; padding: 0 .08em; color: transparent; -webkit-background-clip: text; background-clip: text; background-repeat: no-repeat; }
+
+  .item { box-shadow: 0 .6px 0 .6px rgba(255,255,255,.7) inset, 0 4px 14px rgba(16,32,84,.10), 0 40px 90px -10px rgba(16,32,84,.30); }
+  .item.shape { box-shadow: none; }
+  .photo, .window, .tablet { overflow: hidden; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .window { background: #fff; border-radius: 18px; }
+  .bar { position: relative; z-index: 1; height: 38px; display: flex; align-items: center; gap: 8px; padding-left: 17px; background: #f6f5f9; font-size: 13px; font-weight: 500; color: #55525f; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; }
+  .bar span { position: absolute; left: 0; right: 0; text-align: center; }
+  .window img { display: block; width: 100%; }
+  .tablet { background: #fff; border: 15px solid #101014; border-radius: 36px; }
+  .tablet img { display: block; width: 100%; }
+  .phone { background: #fff; border: 9px solid #101014; border-radius: 52px; overflow: hidden; }
+  .phone img { position: absolute; left: 0; width: 100%; }
+  .island { position: absolute; left: 50%; top: 8px; width: 80px; height: 22px; margin-left: -40px; border-radius: 13px; background: #101014; }
+  .bubble { border-radius: 30px; padding: 26px 32px; font-size: 30px; line-height: 1.36; letter-spacing: -.015em; background: #fff; }
+  .bubble.sent { background: #1557ff; color: #fff; font-weight: 500; }
+  .bubble small { display: block; margin-bottom: 7px; font-size: 19px; font-weight: 500; color: #8a8698; letter-spacing: 0; }
+  .done { display: flex; align-items: center; gap: 18px; border-radius: 30px; padding: 22px 30px 22px 24px; background: #ffd400; font-size: 27px; font-weight: 500; letter-spacing: -.02em; }
+  .done small { display: block; font-size: 20px; font-weight: 400; color: #5c4d00; letter-spacing: 0; margin-top: 3px; }
+  .done svg { flex: none; }
 </style>
-<script type="importmap">
-  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/": "/node_modules/three/" } }
-</script>
+<div id="stage"></div>
 <script type="module" src="film.js"></script>

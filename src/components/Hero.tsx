@@ -180,6 +180,8 @@ interface CardData {
   dwellMs?: number; // time on screen before autoplay moves on, if not the default
   stillAt?: number; // second of the video to hold for reduced motion
   light?: boolean; // pale background, so the text on it is dark
+  deepFrom?: number; // seconds of the video between which that text turns white
+  deepUntil?: number;
   overlayGradient?: string;
   widget?: React.ReactNode;
   href: string;
@@ -188,8 +190,16 @@ interface CardData {
 // Shared: renders both images stacked (both preloaded via `priority`) and
 // crossfades opacity between them — no remount, no flash, instant swap.
 function PanelVideo({ card, isActive }: { card: CardData; isActive: boolean }) {
-  const { bgVideo, bgVideoPortrait, dwellMs, stillAt } = card;
+  const { bgVideo, bgVideoPortrait, dwellMs, stillAt, deepFrom, deepUntil } = card;
   const ref = useRef<HTMLVideoElement>(null);
+
+  // Written straight to the panel, so the film does not re-render the hero.
+  const syncTone = () => {
+    const video = ref.current;
+    const panel = video?.closest<HTMLElement>(".group\\/panel");
+    if (!video || !panel || deepFrom === undefined || deepUntil === undefined) return;
+    panel.dataset.tone = video.currentTime >= deepFrom && video.currentTime < deepUntil ? "deep" : "";
+  };
 
   useEffect(() => {
     const video = ref.current;
@@ -224,6 +234,8 @@ function PanelVideo({ card, isActive }: { card: CardData; isActive: boolean }) {
   return (
     <video
       ref={ref}
+      onTimeUpdate={syncTone}
+      onSeeked={syncTone}
       muted
       loop
       playsInline
@@ -255,6 +267,9 @@ function CrossfadeBackground({
     return (
       <div className="absolute inset-0" style={{ background: card.bgGradient }}>
         <PanelVideo card={card} isActive={isActive} />
+        {card.light && (
+          <div className="pointer-events-none absolute inset-0 rounded-[24px] ring-1 ring-inset ring-blue-900/10" />
+        )}
       </div>
     );
   }
@@ -320,13 +335,15 @@ const cardsData: CardData[] = [
     label: "Automation",
     title: "AI & Automation",
     description: "Automate the work that slows your team down. We build smart systems that run 24/7 and scale infinitely.",
-    bgGradient: "linear-gradient(180deg, #F1F1F4 0%, #FAFAFB 50%, #E6E6EA 100%)",
-    // GITS work on a laptop, phone and tablet. Source and renderer: scripts/hero-film.
+    bgGradient: "linear-gradient(20deg, #E3EDFF 0%, #FFFFFF 45%, #E3EDFF 100%)",
+    // Websites, apps and automation. Source and renderer: scripts/hero-film.
     bgVideo: "/hero/product-film.mp4",
     bgVideoPortrait: "/hero/product-film-portrait.mp4",
-    dwellMs: 10000, // the length of the film
-    stillAt: 7.9,
+    dwellMs: 14000, // the length of the film
+    stillAt: 12.5,
     light: true,
+    deepFrom: 3.8, // the stretch where the page is blue
+    deepUntil: 6.9,
     href: "/services/ai-business-automation",
   },
 ];
@@ -347,7 +364,7 @@ function DesktopCard({
   return (
     <motion.div
       onClick={onClick}
-      className="relative rounded-[24px] overflow-hidden cursor-pointer h-full"
+      className="group/panel relative rounded-[24px] overflow-hidden cursor-pointer h-full"
       animate={{
         flex: isActive ? 3.5 : 0.55,
       }}
@@ -389,8 +406,8 @@ function DesktopCard({
             className="relative z-10 h-full flex flex-col justify-between p-6 lg:p-7"
           >
             <div>
-              <h3 className={`text-2xl lg:text-3xl font-medium ${card.light ? "text-gray-900" : "text-white"}`}>{card.title}</h3>
-              <p className={`mt-2 max-w-[280px] text-[13px] leading-relaxed ${card.light ? "text-gray-600" : "text-white/85"}`}>
+              <h3 className={`text-2xl lg:text-3xl font-medium ${card.light ? "text-gray-900 transition-colors duration-300 group-data-[tone=deep]/panel:text-white" : "text-white"}`}>{card.title}</h3>
+              <p className={`mt-2 max-w-[280px] text-[13px] leading-relaxed ${card.light ? "text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/85"}`}>
                 {card.description}
               </p>
             </div>
@@ -439,7 +456,7 @@ function MobileAccordionCard({
   return (
     <motion.div
       onClick={onClick}
-      className="relative rounded-[24px] overflow-hidden cursor-pointer h-full select-none min-w-0"
+      className="group/panel relative rounded-[24px] overflow-hidden cursor-pointer h-full select-none min-w-0"
       animate={{
         flex: isActive ? 3.2 : 0.9,
       }}
@@ -477,13 +494,13 @@ function MobileAccordionCard({
             className="relative z-10 h-full flex flex-col justify-between p-5"
           >
             <div>
-              <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-500" : "text-white/60"}`}>
+              <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-700 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/80" : "text-white/60"}`}>
                 {card.label}
               </span>
-              <h3 className={`text-xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900" : "text-white"}`}>
+              <h3 className={`text-xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900 transition-colors duration-300 group-data-[tone=deep]/panel:text-white" : "text-white"}`}>
                 {card.title}
               </h3>
-              <p className={`mt-2 text-[12px] leading-relaxed line-clamp-3 ${card.light ? "text-gray-600" : "text-white/80"}`}>
+              <p className={`mt-2 text-[12px] leading-relaxed line-clamp-3 ${card.light ? "text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/80"}`}>
                 {card.description}
               </p>
             </div>
@@ -531,7 +548,7 @@ function MobileCarouselCard({
   showAlt?: boolean;
 }) {
   return (
-    <div className="relative w-full h-full rounded-[24px] overflow-hidden select-none flex-shrink-0 snap-center">
+    <div className="group/panel relative w-full h-full rounded-[24px] overflow-hidden select-none flex-shrink-0 snap-center">
       {/* Background */}
       <CrossfadeBackground card={card} showAlt={showAlt} sizes="100vw" isActive={isActive} />
 
@@ -540,13 +557,13 @@ function MobileCarouselCard({
       {/* Content */}
       <div className="relative z-10 h-full flex flex-col justify-between p-6">
         <div>
-          <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-500" : "text-white/60"}`}>
+          <span className={`text-[10px] uppercase tracking-[0.15em] font-medium ${card.light ? "text-gray-700 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/80" : "text-white/60"}`}>
             {card.label}
           </span>
-          <h3 className={`text-2xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900" : "text-white"}`}>
+          <h3 className={`text-2xl font-medium mt-1 leading-tight ${card.light ? "text-gray-900 transition-colors duration-300 group-data-[tone=deep]/panel:text-white" : "text-white"}`}>
             {card.title}
           </h3>
-          <p className={`mt-3 text-[13px] leading-relaxed ${card.light ? "text-gray-600" : "text-white/80"}`}>
+          <p className={`mt-3 text-[13px] leading-relaxed ${card.light ? "text-gray-800 transition-colors duration-300 group-data-[tone=deep]/panel:text-white/90" : "text-white/80"}`}>
             {card.description}
           </p>
         </div>
